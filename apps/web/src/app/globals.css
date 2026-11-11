@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #070c18;
+  --panel: #111a2b;
+  --muted: #8fa4c4;
+  --border: #24324c;
+  --primary: #4f9eff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 80% 0%, #112849 0%, transparent 50%),
+    var(--bg);
+  color: #eef6ff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.panel {
+  background: rgba(17, 26, 43, 0.88);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+}
+
+.field {
+  background: #0b1424;
+  border: 1px solid #30405a;
+  border-radius: 10px;
+  padding: 12px;
+  color: white;
+  width: 100%;
+  outline-offset: 2px;
+}
+
+.btn {
+  background: #3478d5;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  color: white;
+  font-weight: 700;
+}
+
+.subtle {
+  color: var(--muted);
+}
+
+.stat {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.tag {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8fb4e4;
+}
+
+.navlink {
+  display: block;
+  border-radius: 10px;
+  padding: 12px;
+  color: #b3c6e0;
+}
+
+.navlink.active {
+  background: #1b355b;
+  color: #fff;
+}
