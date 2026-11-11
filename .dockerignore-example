@@ -1,0 +1,9 @@
+# Adicione estas entradas aos .dockerignore de apps/web e services/auth-api:
+.git
+node_modules
+.next
+bin
+obj
+.env
+.env.*
+appsettings.Development.local.json

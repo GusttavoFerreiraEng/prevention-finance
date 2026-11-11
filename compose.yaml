@@ -1,0 +1,86 @@
+name: prevention-finance
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: apiautenticacao
+      MYSQL_USER: auth_api
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Defina MYSQL_PASSWORD no arquivo .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Defina MYSQL_ROOT_PASSWORD no arquivo .env}
+    volumes:
+      - auth_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u auth_api -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: finance
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+      POSTGRES_DB: prevention_finance
+    volumes:
+      - finance_db:/var/lib/postgresql/data
+      - ./services/finance-api/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance -d prevention_finance"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  auth-api:
+    build:
+      context: ./services/auth-api
+      dockerfile: ../../.devcontainer/docker/auth.Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:5000
+      ConnectionStrings__DefaultConnection: Server=db;Port=3306;Database=apiautenticacao;User=auth_api;Password=${MYSQL_PASSWORD};
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    expose:
+      - '5000'
+
+  finance-api:
+    build: ./services/finance-api
+    environment:
+      PORT: '8081'
+      DATABASE_URL: postgres://finance:${POSTGRES_PASSWORD}@postgres:5432/prevention_finance?sslmode=disable
+      AUTH_VALIDATE_URL: http://auth-api:5000/internal/auth/validate
+      AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY:-not-used-with-current-jwt-patch}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      auth-api:
+        condition: service_started
+    restart: unless-stopped
+    expose:
+      - '8081'
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: ../../.devcontainer/docker/web.Dockerfile
+    environment:
+      AUTH_API_URL: http://auth-api:5000
+      FINANCE_API_URL: http://finance-api:8081
+      NEXT_TELEMETRY_DISABLED: '1'
+    depends_on:
+      auth-api:
+        condition: service_started
+      finance-api:
+        condition: service_started
+    ports:
+      - '3000:3000'
+    restart: unless-stopped
+
+volumes:
+  auth_db:
+  finance_db:
