@@ -1,111 +1,144 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { ArrowRight, ShieldCheck, WalletCards } from 'lucide-react';
+import { useState } from "react";
+import Link from "next/link";
+import { responseMessage } from "@/lib/api";
+import { useRouter } from "next/navigation";
+import { ArrowRight, ShieldCheck, CircleAlert } from "lucide-react";
+import { Brand } from "@/components/ui/brand";
 
 export default function Home() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function login(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    setError('');
+    setError("");
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
 
       if (!response.ok) {
-        setError('Login não realizado. Confira suas credenciais e a Auth API.');
+        setError(
+          await responseMessage(
+            response,
+            "Não foi possível entrar. Confira seu e-mail e senha.",
+          ),
+        );
         return;
       }
 
-      router.push('/dashboard');
+      router.replace("/dashboard");
       router.refresh();
     } catch {
-      setError('Falha de conexão');
+      setError("Falha de conexão");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-5 py-14">
-      <div className="w-full max-w-5xl grid md:grid-cols-2 gap-12 items-center">
-        <section>
-          <div className="flex items-center gap-3 mb-9">
-            <WalletCards className="text-sky-400" />
-            <span className="font-bold tracking-wide">
-              PREVENTION <span className="text-sky-400">FINANCE</span>
-            </span>
+    <main className="login-page">
+      <div className="login-shell reveal">
+        <section className="login-story">
+          <Brand />
+          <div>
+            <h1>
+              Mais clareza.
+              <br />
+              Mais liberdade.
+            </h1>
+            <p className="login-story-copy">
+              Um espaço para organizar suas contas, entender seus gastos e fazer
+              escolhas com tranquilidade.
+            </p>
           </div>
-          <p className="tag mb-4">VERTEX PREVENTION / FINTECH</p>
-          <h1 className="text-5xl md:text-6xl font-extrabold leading-tight tracking-tight">
-            Suas finanças.
-            <br />
-            <span className="text-blue-400">Sob controle.</span>
-          </h1>
-          <p className="subtle text-lg mt-6 leading-8">
-            Gerencie suas contas, acompanhe seus gastos e transforme números em decisões.
-            Simples, privado e gratuito.
+          <div className="login-art" aria-hidden="true" />
+          <p className="login-note">
+            <ShieldCheck size={15} />
+            Seu dinheiro merece a sua atenção.
           </p>
-          <div className="flex items-center gap-2 mt-10 subtle text-sm">
-            <ShieldCheck size={17} /> Autenticação protegida por sua API .NET
+        </section>
+        <section className="login-form-side">
+          <h2>Bom ter você por aqui.</h2>
+          <p>
+            Entre na sua conta e acompanhe
+            <br />o que importa para você.
+          </p>
+          <form
+            onSubmit={login}
+            className="login-form"
+            aria-label="Entrar na plataforma"
+          >
+            <label>
+              E-mail
+              <input
+                className="field"
+                type="email"
+                maxLength={256}
+                required
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="seu@email.com"
+              />
+            </label>
+            <div>
+              <div className="password-label">
+                <label htmlFor="login-password">Senha</label>
+                <Link href="/recuperar-senha">Esqueceu a senha?</Link>
+              </div>
+              <input
+                id="login-password"
+                className="field"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Sua senha"
+              />
+            </div>
+            {error && (
+              <div role="alert" className="notice notice-error">
+                <CircleAlert size={16} />
+                <span>{error}</span>
+              </div>
+            )}
+            <button disabled={loading} className="btn" type="submit">
+              {loading ? (
+                <>
+                  <span className="spinner" />
+                  Entrando...
+                </>
+              ) : (
+                <>
+                  Acessar painel
+                  <ArrowRight size={16} />
+                </>
+              )}
+            </button>
+          </form>
+          <div className="login-divider" />
+          <p className="login-register">
+            Ainda não tem uma conta?<Link href="/cadastro">Criar conta</Link>
+          </p>
+          <Link className="login-extra" href="/confirmar-email">
+            Preciso confirmar meu e-mail
+          </Link>
+          <div className="login-bottom">
+            <span>Feito para cuidar do que é seu.</span>
+            <span>Prevention Finance</span>
           </div>
         </section>
-
-        <form onSubmit={login} className="panel space-y-5">
-          <div>
-            <h2 className="text-2xl font-bold">Entrar na plataforma</h2>
-            <p className="subtle mt-2 text-sm">
-              Use as credenciais da sua API de autenticação.
-            </p>
-          </div>
-          <label className="block text-sm">
-            E-mail
-            <input
-              className="field mt-2"
-              type="email"
-              required
-              autoComplete="username"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="seu@email.com"
-            />
-          </label>
-          <label className="block text-sm">
-            Senha
-            <input
-              className="field mt-2"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-            />
-          </label>
-          {error && (
-            <p role="alert" className="text-red-300 text-sm">
-              {error}
-            </p>
-          )}
-          <button
-            disabled={loading}
-            className="btn w-full flex items-center justify-center gap-2"
-          >
-            {loading ? 'Entrando...' : 'Acessar painel'} <ArrowRight size={17} />
-          </button>
-          <p className="subtle text-xs">MVP 0.1.0 • API financeira em Go + PostgreSQL</p>
-        </form>
       </div>
     </main>
   );

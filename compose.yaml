@@ -54,7 +54,6 @@ services:
       PORT: '8081'
       DATABASE_URL: postgres://finance:${POSTGRES_PASSWORD}@postgres:5432/prevention_finance?sslmode=disable
       AUTH_VALIDATE_URL: http://auth-api:5000/internal/auth/validate
-      AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY:-not-used-with-current-jwt-patch}
     depends_on:
       postgres:
         condition: service_healthy

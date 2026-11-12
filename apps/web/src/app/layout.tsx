@@ -1,9 +1,10 @@
-import type { Metadata } from 'next';
-import './globals.css';
+import type { Metadata } from "next";
+import "@fontsource-variable/manrope";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: 'Prevention Finance',
-  description: 'Controle financeiro da Vertex Prevention',
+  title: "Prevention Finance",
+  description: "Controle financeiro da Vertex Prevention",
 };
 
 export default function RootLayout({
@@ -12,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

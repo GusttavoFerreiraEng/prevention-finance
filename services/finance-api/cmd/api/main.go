@@ -2,263 +2,218 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
+	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"prevention-finance/finance-api/internal/auth"
-	"prevention-finance/finance-api/internal/finance"
+	"prevention-finance/finance-api/migrations"
 )
 
-type Server struct {
-	DB *pgxpool.Pool
-}
-type Account struct {
-	ID                  string `json:"id"`
-	Name                string `json:"name"`
-	Type                string `json:"type"`
-	OpeningBalanceCents int64  `json:"opening_balance_cents"`
-	BalanceCents        int64  `json:"balance_cents"`
-}
-type Transaction struct {
-	ID          string `json:"id"`
-	AccountID   string `json:"account_id"`
-	Kind        string `json:"kind"`
-	AmountCents int64  `json:"amount_cents"`
-	Description string `json:"description"`
-	OccurredOn  string `json:"occurred_on"`
-}
+type Server struct{ DB *pgxpool.Pool }
 
-func reply(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
+const maxCents int64 = 10_000_000_000 // R$ 100 milhões por lançamento.
+var uuidPattern = regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
+
+func validID(id string) bool { return uuidPattern.MatchString(id) }
+func validName(name string) bool {
+	return strings.TrimSpace(name) != "" && utf8.RuneCountInString(name) <= 100
 }
-func parse(w http.ResponseWriter, r *http.Request, v any) bool {
+func validKind(kind string) bool { return kind == "income" || kind == "expense" }
+func validType(kind string) bool {
+	return kind == "checking" || kind == "savings" || kind == "cash" || kind == "other"
+}
+func validDate(value string) bool {
+	date, err := time.Parse("2006-01-02", value)
+	return err == nil && date.Year() >= 1900 && date.Year() <= 9999
+}
+func reply(w http.ResponseWriter, status int, value any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(value)
+}
+func fail(w http.ResponseWriter, status int, message string) {
+	reply(w, status, map[string]string{"error": message})
+}
+func parse(w http.ResponseWriter, r *http.Request, value any) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 	d := json.NewDecoder(r.Body)
 	d.DisallowUnknownFields()
-	if err := d.Decode(v); err != nil {
-		reply(w, 400, map[string]string{"error": "invalid JSON payload"})
+	if err := d.Decode(value); err != nil {
+		fail(w, 400, "Dados JSON inválidos.")
+		return false
+	}
+	if err := d.Decode(new(any)); err != io.EOF {
+		fail(w, 400, "Envie apenas um objeto JSON.")
 		return false
 	}
 	return true
 }
-func user(r *http.Request) string {
-	s, _ := auth.Subject(r.Context())
-	return s
+func user(r *http.Request) string { sub, _ := auth.Subject(r.Context()); return sub }
+func databaseError(w http.ResponseWriter, err error) {
+	if errors.Is(err, pgx.ErrNoRows) {
+		fail(w, 404, "Registro não encontrado.")
+		return
+	}
+	var pgerr *pgconn.PgError
+	if errors.As(err, &pgerr) && (pgerr.Code == "23503" || pgerr.Code == "23514" || pgerr.Code == "22P02") {
+		fail(w, 422, "Dados inválidos ou recurso indisponível.")
+		return
+	}
+	log.Printf("database operation failed: %v", err)
+	fail(w, 500, "Não foi possível concluir a operação.")
 }
-func (s *Server) accounts(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodGet {
-		rows, err := s.DB.Query(
-			r.Context(),
-			`SELECT
-				a.id::text,
-				a.name,
-				a.type,
-				a.opening_balance_cents,
-				a.opening_balance_cents + COALESCE(
-					SUM(
-						CASE
-							WHEN t.kind = 'income' THEN t.amount_cents
-							ELSE -t.amount_cents
-						END
-					),
-					0
-				) AS balance
-			FROM accounts a
-			LEFT JOIN transactions t
-				ON t.account_id = a.id
-				AND t.user_id = a.user_id
-				AND t.deleted_at IS NULL
-			WHERE a.user_id = $1
-				AND a.archived_at IS NULL
-			GROUP BY a.id
-			ORDER BY a.created_at DESC`,
-			user(r),
-		)
-		if err != nil {
-			log.Printf("accounts query: %v", err)
-			reply(w, 500, map[string]string{"error": "database error"})
-			return
-		}
-		defer rows.Close()
-		accounts := []Account{}
-		for rows.Next() {
-			var a Account
-			if err = rows.Scan(&a.ID, &a.Name, &a.Type, &a.OpeningBalanceCents, &a.BalanceCents); err != nil {
-				reply(w, 500, map[string]string{"error": "database error"})
-				return
-			}
-			accounts = append(accounts, a)
-		}
-		if rows.Err() != nil {
-			reply(w, 500, map[string]string{"error": "database error"})
-			return
-		}
-		reply(w, 200, map[string]any{"accounts": accounts})
-		return
+func resourceID(w http.ResponseWriter, r *http.Request) (string, bool) {
+	id := r.PathValue("id")
+	if !validID(id) {
+		fail(w, 400, "Identificador inválido.")
+		return "", false
 	}
-	var in struct {
-		Name                string `json:"name"`
-		Type                string `json:"type"`
-		OpeningBalanceCents int64  `json:"opening_balance_cents"`
-	}
-	if !parse(w, r, &in) {
-		return
-	}
-	in.Name = strings.TrimSpace(in.Name)
-	if in.Name == "" || len(in.Name) > 100 || (in.Type != "checking" && in.Type != "savings" && in.Type != "cash" && in.Type != "other") {
-		reply(w, 422, map[string]string{"error": "invalid account name or type"})
-		return
-	}
-	var id string
-	err := s.DB.QueryRow(r.Context(), `INSERT INTO accounts(user_id,name,type,opening_balance_cents) VALUES($1,$2,$3,$4) RETURNING id::text`, user(r), in.Name, in.Type, in.OpeningBalanceCents).Scan(&id)
-	if err != nil {
-		log.Printf("create account: %v", err)
-		reply(w, 500, map[string]string{"error": "database error"})
-		return
-	}
-
-	const maxOpeningBalanceCents int64 = 100_000_000_00 // $1,000,000.00
-
-	if in.OpeningBalanceCents < 0 {
-		reply(w, 422, map[string]string{"error": "Saldo inicial não pode ser negativo"})
-
-		return
-	}
-
-	if in.OpeningBalanceCents > maxOpeningBalanceCents {
-		reply(w, 422, map[string]string{"error": "Saldo inicial acima do limite permitido"})
-		return
-	}
-
-	reply(w, 201, Account{ID: id, Name: in.Name, Type: in.Type, OpeningBalanceCents: in.OpeningBalanceCents, BalanceCents: in.OpeningBalanceCents})
+	return id, true
 }
-func (s *Server) transactions(w http.ResponseWriter, r *http.Request) {
-	if r.Method == http.MethodGet {
-		rows, err := s.DB.Query(
-			r.Context(),
-			`SELECT
-				t.id::text,
-				t.account_id::text,
-				t.kind,
-				t.amount_cents,
-				t.description,
-				t.occurred_on::text
-			FROM transactions t
-			WHERE t.user_id = $1
-				AND t.deleted_at IS NULL
-			ORDER BY t.occurred_on DESC, t.created_at DESC
-			LIMIT 100`,
-			user(r),
-		)
-		if err != nil {
-			reply(w, 500, map[string]string{"error": "database error"})
-			return
-		}
-		defer rows.Close()
-		items := []Transaction{}
-		for rows.Next() {
-			var t Transaction
-			if err = rows.Scan(&t.ID, &t.AccountID, &t.Kind, &t.AmountCents, &t.Description, &t.OccurredOn); err != nil {
-				reply(w, 500, map[string]string{"error": "database error"})
-				return
-			}
-			items = append(items, t)
-		}
-		if rows.Err() != nil {
-			reply(w, 500, map[string]string{"error": "database error"})
-			return
-		}
-		reply(w, 200, map[string]any{"transactions": items})
+
+type mutation func(pgx.Tx) (any, error)
+type apiError struct {
+	status  int
+	message string
+}
+
+func (e apiError) Error() string { return e.message }
+func mutationError(w http.ResponseWriter, err error) {
+	var e apiError
+	if errors.As(err, &e) {
+		fail(w, e.status, e.message)
+	} else {
+		databaseError(w, err)
+	}
+}
+
+// Idempotência obrigatória para lançamentos/transferências; repetição concorrente aguarda o COMMIT.
+func (s *Server) create(w http.ResponseWriter, r *http.Request, scope string, input any, fn mutation) {
+	key := r.Header.Get("Idempotency-Key")
+	if len(key) < 8 || len(key) > 128 {
+		fail(w, 400, "Envie Idempotency-Key com 8 a 128 caracteres.")
 		return
 	}
-	var in Transaction
-	if !parse(w, r, &in) {
-		return
-	}
-	if _, err := finance.Signed(in.Kind, in.AmountCents); err != nil || strings.TrimSpace(in.Description) == "" || len(in.Description) > 255 {
-		reply(w, 422, map[string]string{"error": "invalid transaction"})
-		return
-	}
-	if _, err := time.Parse("2006-01-02", in.OccurredOn); err != nil {
-		reply(w, 422, map[string]string{"error": "date must be YYYY-MM-DD"})
-		return
-	}
-	err := s.DB.QueryRow(
-		r.Context(),
-		`INSERT INTO transactions (
-			user_id,
-			account_id,
-			kind,
-			amount_cents,
-			description,
-			occurred_on
-		)
-		SELECT $1, a.id, $3, $4, $5, $6::date
-		FROM accounts a
-		WHERE a.id = $2::uuid
-			AND a.user_id = $1
-			AND a.archived_at IS NULL
-		RETURNING id::text`,
-		user(r),
-		in.AccountID,
-		in.Kind,
-		in.AmountCents,
-		in.Description,
-		in.OccurredOn,
-	).Scan(&in.ID)
-	if errors.Is(err, context.Canceled) {
-		return
-	}
+	data, _ := json.Marshal(input)
+	hash := fmt.Sprintf("%x", sha256.Sum256(data))
+	ctx := r.Context()
+	tx, err := s.DB.Begin(ctx)
 	if err != nil {
-		log.Printf("insert transaction: %v", err)
-		reply(w, 422, map[string]string{"error": "account not found or invalid data"})
+		databaseError(w, err)
 		return
 	}
-	reply(w, 201, in)
+	defer tx.Rollback(ctx)
+	tag, err := tx.Exec(ctx, `INSERT INTO request_keys(user_id,scope,key,payload_hash) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`, user(r), scope, key, hash)
+	if err != nil {
+		databaseError(w, err)
+		return
+	}
+	if tag.RowsAffected() == 0 {
+		var savedHash string
+		var saved json.RawMessage
+		err = tx.QueryRow(ctx, `SELECT payload_hash,response FROM request_keys WHERE user_id=$1 AND scope=$2 AND key=$3`, user(r), scope, key).Scan(&savedHash, &saved)
+		if err != nil {
+			databaseError(w, err)
+			return
+		}
+		if savedHash != hash {
+			fail(w, 409, "Esta chave já foi usada com outros dados.")
+			return
+		}
+		reply(w, 201, saved)
+		return
+	}
+	output, err := fn(tx)
+	if err != nil {
+		mutationError(w, err)
+		return
+	}
+	payload, err := json.Marshal(output)
+	if err != nil {
+		databaseError(w, err)
+		return
+	}
+	if _, err = tx.Exec(ctx, `UPDATE request_keys SET response=$4 WHERE user_id=$1 AND scope=$2 AND key=$3`, user(r), scope, key, payload); err != nil {
+		databaseError(w, err)
+		return
+	}
+	if err = tx.Commit(ctx); err != nil {
+		databaseError(w, err)
+		return
+	}
+	reply(w, 201, output)
+}
+
+func (s *Server) routes(validator auth.Validator) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+		if err := s.DB.Ping(ctx); err != nil {
+			fail(w, 503, "Banco indisponível.")
+			return
+		}
+		reply(w, 200, map[string]string{"status": "ok"})
+	})
+	protected := func(pattern string, handler http.HandlerFunc) { mux.Handle(pattern, validator.Middleware(handler)) }
+	protected("GET /api/v1/accounts", s.accounts)
+	protected("POST /api/v1/accounts", s.accounts)
+	protected("PATCH /api/v1/accounts/{id}", s.updateAccount)
+	protected("PATCH /api/v1/accounts/{id}/archive", s.archiveAccount)
+	protected("GET /api/v1/categories", s.categories)
+	protected("POST /api/v1/categories", s.categories)
+	protected("PATCH /api/v1/categories/{id}", s.updateCategory)
+	protected("DELETE /api/v1/categories/{id}", s.archiveCategory)
+	protected("GET /api/v1/transactions", s.transactions)
+	protected("POST /api/v1/transactions", s.transactions)
+	protected("PATCH /api/v1/transactions/{id}", s.updateTransaction)
+	protected("DELETE /api/v1/transactions/{id}", s.deleteTransaction)
+	protected("POST /api/v1/transfers", s.createTransfer)
+	protected("GET /api/v1/dashboard/summary", s.summary)
+	return mux
 }
 func main() {
 	ctx := context.Background()
-	dbURL := os.Getenv("DATABASE_URL")
-	if dbURL == "" {
+	url := os.Getenv("DATABASE_URL")
+	if url == "" {
 		log.Fatal("DATABASE_URL required")
 	}
-	pool, err := pgxpool.New(ctx, dbURL)
+	pool, err := pgxpool.New(ctx, url)
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer pool.Close()
-	pingCtx, cancel := context.WithTimeout(ctx, 8*time.Second)
+	startup, cancel := context.WithTimeout(ctx, 60*time.Second)
 	defer cancel()
-	if err = pool.Ping(pingCtx); err != nil {
+	if err = pool.Ping(startup); err != nil {
 		log.Fatal(err)
 	}
-	validator := auth.Validator{URL: os.Getenv("AUTH_VALIDATE_URL"), Client: &http.Client{Timeout: 15 * time.Second}}
+	if err = migrations.Apply(startup, pool); err != nil {
+		log.Fatal(err)
+	}
+	validator := auth.Validator{URL: os.Getenv("AUTH_VALIDATE_URL"), Client: &http.Client{Timeout: 8 * time.Second}}
 	if err = validator.Check(); err != nil {
 		log.Fatal(err)
 	}
-	s := &Server{DB: pool}
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
-		reply(w, 200, map[string]string{"status": "ok"})
-	})
-	mux.Handle("GET /api/v1/accounts", validator.Middleware(http.HandlerFunc(s.accounts)))
-	mux.Handle("POST /api/v1/accounts", validator.Middleware(http.HandlerFunc(s.accounts)))
-	mux.Handle("GET /api/v1/transactions", validator.Middleware(http.HandlerFunc(s.transactions)))
-	mux.Handle("POST /api/v1/transactions", validator.Middleware(http.HandlerFunc(s.transactions)))
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8081"
 	}
+	server := &http.Server{Addr: ":" + port, Handler: (&Server{DB: pool}).routes(validator), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: 60 * time.Second}
 	log.Printf("finance API listening on %s", port)
-	srv := &http.Server{Addr: fmt.Sprintf(":%s", port), Handler: mux, ReadHeaderTimeout: 5 * time.Second}
-	log.Fatal(srv.ListenAndServe())
+	log.Fatal(server.ListenAndServe())
 }

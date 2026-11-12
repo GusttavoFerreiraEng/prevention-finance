@@ -1,0 +1,54 @@
+services:
+  mysql-test:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: local_test_root_only
+      MYSQL_DATABASE: auth_test
+      MYSQL_USER: auth_test
+      MYSQL_PASSWORD: local_test_only
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u auth_test -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+    profiles: [test]
+  auth-tests:
+    build:
+      context: ./services/auth-api
+      dockerfile: ../../.devcontainer/docker/auth.Dockerfile
+      target: build
+    environment:
+      TEST_MYSQL_CONNECTION: Server=mysql-test;Port=3306;Database=auth_test;User=auth_test;Password=local_test_only;
+    command: ["dotnet", "test", "ApiAutenticacao.Tests/ApiAutenticacao.Tests.csproj", "--logger", "console;verbosity=normal"]
+    depends_on:
+      mysql-test:
+        condition: service_healthy
+    profiles: [test]
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: finance_test
+      POSTGRES_PASSWORD: local_test_only
+      POSTGRES_DB: prevention_finance_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance_test -d prevention_finance_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    profiles: [test]
+  finance-tests:
+    build:
+      context: ./services/finance-api
+      target: build
+    environment:
+      TEST_DATABASE_URL: postgres://finance_test:local_test_only@postgres-test:5432/prevention_finance_test?sslmode=disable
+    command: ["go", "test", "-count=1", "./..."]
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+    profiles: [test]

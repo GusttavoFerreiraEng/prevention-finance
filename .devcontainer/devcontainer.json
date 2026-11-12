@@ -1,13 +1,10 @@
+
 {
   "name": "Prevention Finance",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
   },
-  "forwardPorts": [3000],
-  "portsAttributes": {
-    "3000": { "label": "Prevention Finance", "onAutoForward": "openBrowser", "visibility": "private" }
-  },
-  "postCreateCommand": "git submodule update --init --recursive",
-  "remoteUser": "vscode"
+  "forwardPorts": [3000, 8025],
+  "postCreateCommand": "git submodule update --init --recursive"
 }

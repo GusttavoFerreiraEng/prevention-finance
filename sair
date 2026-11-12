@@ -1,961 +1,0 @@
-apps/web/src/app/api/accounts/route.ts:1: trailing whitespace.
-[32m+[m[32mimport { NextRequest } from 'next/server';[m[41m[m
-apps/web/src/app/api/accounts/route.ts:2: trailing whitespace.
-[32m+[m[32mimport { financeFetch } from '@/lib/server';[m[41m[m
-apps/web/src/app/api/accounts/route.ts:3: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/accounts/route.ts:4: trailing whitespace.
-[32m+[m[32mexport async function GET() {[m[41m[m
-apps/web/src/app/api/accounts/route.ts:5: trailing whitespace.
-[32m+[m[32m  return financeFetch('/api/v1/accounts');[m[41m[m
-apps/web/src/app/api/accounts/route.ts:6: trailing whitespace.
-[32m+[m[32m}[m[41m[m
-apps/web/src/app/api/accounts/route.ts:7: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/accounts/route.ts:8: trailing whitespace.
-[32m+[m[32mexport async function POST(req: NextRequest) {[m[41m[m
-apps/web/src/app/api/accounts/route.ts:9: trailing whitespace.
-[32m+[m[32m  return financeFetch('/api/v1/accounts', {[m[41m[m
-apps/web/src/app/api/accounts/route.ts:10: trailing whitespace.
-[32m+[m[32m    method: 'POST',[m[41m[m
-apps/web/src/app/api/accounts/route.ts:11: trailing whitespace.
-[32m+[m[32m    headers: { 'Content-Type': 'application/json' },[m[41m[m
-apps/web/src/app/api/accounts/route.ts:12: trailing whitespace.
-[32m+[m[32m    body: await req.text(),[m[41m[m
-apps/web/src/app/api/accounts/route.ts:13: trailing whitespace.
-[32m+[m[32m  });[m[41m[m
-apps/web/src/app/api/accounts/route.ts:14: trailing whitespace.
-[32m+[m[32m}[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:1: trailing whitespace.
-[32m+[m[32mimport { NextRequest, NextResponse } from 'next/server';[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:2: trailing whitespace.
-[32m+[m[32mimport { authURL } from '@/lib/server';[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:3: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:4: trailing whitespace.
-[32m+[m[32mexport async function POST(req: NextRequest) {[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:5: trailing whitespace.
-[32m+[m[32m  const body = await req.text();[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:6: trailing whitespace.
-[32m+[m[32m  const response = await fetch(`${authURL}/api/v1/Auth/login`, {[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:7: trailing whitespace.
-[32m+[m[32m    method: 'POST',[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:8: trailing whitespace.
-[32m+[m[32m    headers: { 'Content-Type': 'application/json' },[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:9: trailing whitespace.
-[32m+[m[32m    body,[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:10: trailing whitespace.
-[32m+[m[32m    cache: 'no-store',[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:11: trailing whitespace.
-[32m+[m[32m  }).catch(() => null);[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:12: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:13: trailing whitespace.
-[32m+[m[32m  if (!response) {[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:14: trailing whitespace.
-[32m+[m[32m    return NextResponse.json([m[41m[m
-apps/web/src/app/api/auth/login/route.ts:15: trailing whitespace.
-[32m+[m[32m      { error: 'Auth API indisponível' },[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:16: trailing whitespace.
-[32m+[m[32m      { status: 503 },[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:17: trailing whitespace.
-[32m+[m[32m    );[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:18: trailing whitespace.
-[32m+[m[32m  }[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:19: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:20: trailing whitespace.
-[32m+[m[32m  const payload = await response.text();[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:21: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:22: trailing whitespace.
-[32m+[m[32m  if (!response.ok) {[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:23: trailing whitespace.
-[32m+[m[32m    return new NextResponse(payload, {[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:24: trailing whitespace.
-[32m+[m[32m      status: response.status,[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:25: trailing whitespace.
-[32m+[m[32m      headers: { 'Content-Type': 'application/json' },[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:26: trailing whitespace.
-[32m+[m[32m    });[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:27: trailing whitespace.
-[32m+[m[32m  }[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:28: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:29: trailing whitespace.
-[32m+[m[32m  const result = NextResponse.json({ ok: true });[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:30: trailing whitespace.
-[32m+[m[32m  const setCookies = response.headers.getSetCookie();[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:31: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:32: trailing whitespace.
-[32m+[m[32m  // Captura cookies da API C# e os reemite no domínio do frontend.[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:33: trailing whitespace.
-[32m+[m[32m  for (const header of setCookies) {[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:34: trailing whitespace.
-[32m+[m[32m    const match = header.match(/^\s*(jwt|refreshToken)=([^;]*)/i);[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:35: trailing whitespace.
-[32m+[m[32m    if (!match) continue;[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:36: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:37: trailing whitespace.
-[32m+[m[32m    const name = match[1];[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:38: trailing whitespace.
-[32m+[m[32m    const value = match[2];[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:39: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:40: trailing whitespace.
-[32m+[m[32m    result.cookies.set(name, value, {[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:41: trailing whitespace.
-[32m+[m[32m      httpOnly: true,[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:42: trailing whitespace.
-[32m+[m[32m      secure: process.env.NODE_ENV === 'production',[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:43: trailing whitespace.
-[32m+[m[32m      sameSite: 'strict',[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:44: trailing whitespace.
-[32m+[m[32m      path: '/',[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:45: trailing whitespace.
-[32m+[m[32m      maxAge: name === 'jwt' ? 900 : 604800,[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:46: trailing whitespace.
-[32m+[m[32m    });[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:47: trailing whitespace.
-[32m+[m[32m  }[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:48: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:49: trailing whitespace.
-[32m+[m[32m  if (!result.cookies.get('jwt')) {[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:50: trailing whitespace.
-[32m+[m[32m    return NextResponse.json([m[41m[m
-apps/web/src/app/api/auth/login/route.ts:51: trailing whitespace.
-[32m+[m[32m      {[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:52: trailing whitespace.
-[32m+[m[32m        error:[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:53: trailing whitespace.
-[32m+[m[32m          'Auth API não retornou cookie jwt. Verifique os nomes dos cookies.',[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:54: trailing whitespace.
-[32m+[m[32m      },[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:55: trailing whitespace.
-[32m+[m[32m      { status: 502 },[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:56: trailing whitespace.
-[32m+[m[32m    );[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:57: trailing whitespace.
-[32m+[m[32m  }[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:58: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:59: trailing whitespace.
-[32m+[m[32m  return result;[m[41m[m
-apps/web/src/app/api/auth/login/route.ts:60: trailing whitespace.
-[32m+[m[32m}[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:1: trailing whitespace.
-[32m+[m[32mimport { NextRequest, NextResponse } from 'next/server';[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:2: trailing whitespace.
-[32m+[m[32mimport { authURL } from '@/lib/server';[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:3: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:4: trailing whitespace.
-[32m+[m[32mexport async function POST(req: NextRequest) {[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:5: trailing whitespace.
-[32m+[m[32m  const jwt = req.cookies.get('jwt')?.value;[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:6: trailing whitespace.
-[32m+[m[32m  const refresh = req.cookies.get('refreshToken')?.value;[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:7: trailing whitespace.
-[32m+[m[32m  const cookieHeader = [[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:8: trailing whitespace.
-[32m+[m[32m    jwt ? `jwt=${jwt}` : '',[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:9: trailing whitespace.
-[32m+[m[32m    refresh ? `refreshToken=${refresh}` : '',[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:10: trailing whitespace.
-[32m+[m[32m  ][m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:11: trailing whitespace.
-[32m+[m[32m    .filter(Boolean)[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:12: trailing whitespace.
-[32m+[m[32m    .join('; ');[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:13: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:14: trailing whitespace.
-[32m+[m[32m  try {[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:15: trailing whitespace.
-[32m+[m[32m    await fetch(`${authURL}/api/v1/Auth/logout`, {[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:16: trailing whitespace.
-[32m+[m[32m      method: 'POST',[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:17: trailing whitespace.
-[32m+[m[32m      headers: {[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:18: trailing whitespace.
-[32m+[m[32m        Cookie: cookieHeader,[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:19: trailing whitespace.
-[32m+[m[32m        ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}),[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:20: trailing whitespace.
-[32m+[m[32m      },[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:21: trailing whitespace.
-[32m+[m[32m      cache: 'no-store',[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:22: trailing whitespace.
-[32m+[m[32m    });[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:23: trailing whitespace.
-[32m+[m[32m  } catch {[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:24: trailing whitespace.
-[32m+[m[32m    // Os cookies locais são limpos mesmo se a Auth API estiver indisponível.[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:25: trailing whitespace.
-[32m+[m[32m  }[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:26: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:27: trailing whitespace.
-[32m+[m[32m  const response = NextResponse.json({ ok: true });[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:28: trailing whitespace.
-[32m+[m[32m  response.cookies.delete('jwt');[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:29: trailing whitespace.
-[32m+[m[32m  response.cookies.delete('refreshToken');[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:30: trailing whitespace.
-[32m+[m[32m  return response;[m[41m[m
-apps/web/src/app/api/auth/logout/route.ts:31: trailing whitespace.
-[32m+[m[32m}[m[41m[m
-apps/web/src/app/api/transactions/route.ts:1: trailing whitespace.
-[32m+[m[32mimport { NextRequest } from 'next/server';[m[41m[m
-apps/web/src/app/api/transactions/route.ts:2: trailing whitespace.
-[32m+[m[32mimport { financeFetch } from '@/lib/server';[m[41m[m
-apps/web/src/app/api/transactions/route.ts:3: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/transactions/route.ts:4: trailing whitespace.
-[32m+[m[32mexport async function GET() {[m[41m[m
-apps/web/src/app/api/transactions/route.ts:5: trailing whitespace.
-[32m+[m[32m  return financeFetch('/api/v1/transactions');[m[41m[m
-apps/web/src/app/api/transactions/route.ts:6: trailing whitespace.
-[32m+[m[32m}[m[41m[m
-apps/web/src/app/api/transactions/route.ts:7: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/api/transactions/route.ts:8: trailing whitespace.
-[32m+[m[32mexport async function POST(req: NextRequest) {[m[41m[m
-apps/web/src/app/api/transactions/route.ts:9: trailing whitespace.
-[32m+[m[32m  return financeFetch('/api/v1/transactions', {[m[41m[m
-apps/web/src/app/api/transactions/route.ts:10: trailing whitespace.
-[32m+[m[32m    method: 'POST',[m[41m[m
-apps/web/src/app/api/transactions/route.ts:11: trailing whitespace.
-[32m+[m[32m    headers: { 'Content-Type': 'application/json' },[m[41m[m
-apps/web/src/app/api/transactions/route.ts:12: trailing whitespace.
-[32m+[m[32m    body: await req.text(),[m[41m[m
-apps/web/src/app/api/transactions/route.ts:13: trailing whitespace.
-[32m+[m[32m  });[m[41m[m
-apps/web/src/app/api/transactions/route.ts:14: trailing whitespace.
-[32m+[m[32m}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:1: trailing whitespace.
-[32m+[m[32m'use client';[m[41m[m
-apps/web/src/app/dashboard/page.tsx:2: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:3: trailing whitespace.
-[32m+[m[32mimport { useEffect, useState } from 'react';[m[41m[m
-apps/web/src/app/dashboard/page.tsx:4: trailing whitespace.
-[32m+[m[32mimport { useRouter } from 'next/navigation';[m[41m[m
-apps/web/src/app/dashboard/page.tsx:5: trailing whitespace.
-[32m+[m[32mimport {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:6: trailing whitespace.
-[32m+[m[32m  ArrowRightLeft,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:7: trailing whitespace.
-[32m+[m[32m  LayoutDashboard,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:8: trailing whitespace.
-[32m+[m[32m  LogOut,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:9: trailing whitespace.
-[32m+[m[32m  Plus,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:10: trailing whitespace.
-[32m+[m[32m  RefreshCw,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:11: trailing whitespace.
-[32m+[m[32m  WalletCards,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:12: trailing whitespace.
-[32m+[m[32m} from 'lucide-react';[m[41m[m
-apps/web/src/app/dashboard/page.tsx:13: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:14: trailing whitespace.
-[32m+[m[32mtype Account = {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:15: trailing whitespace.
-[32m+[m[32m  id: string;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:16: trailing whitespace.
-[32m+[m[32m  name: string;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:17: trailing whitespace.
-[32m+[m[32m  type: string;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:18: trailing whitespace.
-[32m+[m[32m  opening_balance_cents: number;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:19: trailing whitespace.
-[32m+[m[32m  balance_cents: number;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:20: trailing whitespace.
-[32m+[m[32m};[m[41m[m
-apps/web/src/app/dashboard/page.tsx:21: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:22: trailing whitespace.
-[32m+[m[32mtype Transaction = {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:23: trailing whitespace.
-[32m+[m[32m  id: string;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:24: trailing whitespace.
-[32m+[m[32m  account_id: string;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:25: trailing whitespace.
-[32m+[m[32m  kind: 'income' | 'expense';[m[41m[m
-apps/web/src/app/dashboard/page.tsx:26: trailing whitespace.
-[32m+[m[32m  amount_cents: number;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:27: trailing whitespace.
-[32m+[m[32m  description: string;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:28: trailing whitespace.
-[32m+[m[32m  occurred_on: string;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:29: trailing whitespace.
-[32m+[m[32m};[m[41m[m
-apps/web/src/app/dashboard/page.tsx:30: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:31: trailing whitespace.
-[32m+[m[32mconst brl = (c: number) =>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:32: trailing whitespace.
-[32m+[m[32m  new Intl.NumberFormat('pt-BR', {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:33: trailing whitespace.
-[32m+[m[32m    style: 'currency',[m[41m[m
-apps/web/src/app/dashboard/page.tsx:34: trailing whitespace.
-[32m+[m[32m    currency: 'BRL',[m[41m[m
-apps/web/src/app/dashboard/page.tsx:35: trailing whitespace.
-[32m+[m[32m  }).format(c / 100);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:36: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:37: trailing whitespace.
-[32m+[m[32mexport default function Dashboard() {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:38: trailing whitespace.
-[32m+[m[32m  const router = useRouter();[m[41m[m
-apps/web/src/app/dashboard/page.tsx:39: trailing whitespace.
-[32m+[m[32m  const [accounts, setAccounts] = useState<Account[]>([]);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:40: trailing whitespace.
-[32m+[m[32m  const [transactions, setTransactions] = useState<Transaction[]>([]);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:41: trailing whitespace.
-[32m+[m[32m  const [error, setError] = useState('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:42: trailing whitespace.
-[32m+[m[32m  const [loading, setLoading] = useState(true);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:43: trailing whitespace.
-[32m+[m[32m  const [name, setName] = useState('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:44: trailing whitespace.
-[32m+[m[32m  const [type, setType] = useState('checking');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:45: trailing whitespace.
-[32m+[m[32m  const [openingBalance, setOpeningBalance] = useState('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:46: trailing whitespace.
-[32m+[m[32m  const [accountID, setAccountID] = useState('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:47: trailing whitespace.
-[32m+[m[32m  const [kind, setKind] = useState<'income' | 'expense'>('expense');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:48: trailing whitespace.
-[32m+[m[32m  const [amount, setAmount] = useState('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:49: trailing whitespace.
-[32m+[m[32m  const [description, setDescription] = useState('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:50: trailing whitespace.
-[32m+[m[32m  const [busy, setBusy] = useState(false);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:51: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:52: trailing whitespace.
-[32m+[m[32m  async function load() {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:53: trailing whitespace.
-[32m+[m[32m    setLoading(true);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:54: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:55: trailing whitespace.
-[32m+[m[32m    try {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:56: trailing whitespace.
-[32m+[m[32m      const [accountsResponse, transactionsResponse] = await Promise.all([[m[41m[m
-apps/web/src/app/dashboard/page.tsx:57: trailing whitespace.
-[32m+[m[32m        fetch('/api/accounts'),[m[41m[m
-apps/web/src/app/dashboard/page.tsx:58: trailing whitespace.
-[32m+[m[32m        fetch('/api/transactions'),[m[41m[m
-apps/web/src/app/dashboard/page.tsx:59: trailing whitespace.
-[32m+[m[32m      ]);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:60: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:61: trailing whitespace.
-[32m+[m[32m      if (!accountsResponse.ok || !transactionsResponse.ok) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:62: trailing whitespace.
-[32m+[m[32m        throw Error([m[41m[m
-apps/web/src/app/dashboard/page.tsx:63: trailing whitespace.
-[32m+[m[32m          'Não foi possível carregar os dados. Verifique Go, PostgreSQL e Auth API.',[m[41m[m
-apps/web/src/app/dashboard/page.tsx:64: trailing whitespace.
-[32m+[m[32m        );[m[41m[m
-apps/web/src/app/dashboard/page.tsx:65: trailing whitespace.
-[32m+[m[32m      }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:66: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:67: trailing whitespace.
-[32m+[m[32m      const accountsData = await accountsResponse.json();[m[41m[m
-apps/web/src/app/dashboard/page.tsx:68: trailing whitespace.
-[32m+[m[32m      const transactionsData = await transactionsResponse.json();[m[41m[m
-apps/web/src/app/dashboard/page.tsx:69: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:70: trailing whitespace.
-[32m+[m[32m      setAccounts(accountsData.accounts ?? []);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:71: trailing whitespace.
-[32m+[m[32m      setTransactions(transactionsData.transactions ?? []);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:72: trailing whitespace.
-[32m+[m[32m      setAccountID((old) => old || accountsData.accounts?.[0]?.id || '');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:73: trailing whitespace.
-[32m+[m[32m      setError('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:74: trailing whitespace.
-[32m+[m[32m    } catch (e) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:75: trailing whitespace.
-[32m+[m[32m      setError(e instanceof Error ? e.message : 'Erro inesperado');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:76: trailing whitespace.
-[32m+[m[32m    } finally {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:77: trailing whitespace.
-[32m+[m[32m      setLoading(false);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:78: trailing whitespace.
-[32m+[m[32m    }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:79: trailing whitespace.
-[32m+[m[32m  }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:80: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:81: trailing whitespace.
-[32m+[m[32m  useEffect(() => {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:82: trailing whitespace.
-[32m+[m[32m    void load();[m[41m[m
-apps/web/src/app/dashboard/page.tsx:83: trailing whitespace.
-[32m+[m[32m  }, []);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:84: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:85: trailing whitespace.
-[32m+[m[32m  async function addAccount(e: React.FormEvent) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:86: trailing whitespace.
-[32m+[m[32m    e.preventDefault();[m[41m[m
-apps/web/src/app/dashboard/page.tsx:87: trailing whitespace.
-[32m+[m[32m    setBusy(true);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:88: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:89: trailing whitespace.
-[32m+[m[32m    try {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:90: trailing whitespace.
-[32m+[m[32m      const response = await fetch('/api/accounts', {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:91: trailing whitespace.
-[32m+[m[32m        method: 'POST',[m[41m[m
-apps/web/src/app/dashboard/page.tsx:92: trailing whitespace.
-[32m+[m[32m        headers: { 'Content-Type': 'application/json' },[m[41m[m
-apps/web/src/app/dashboard/page.tsx:93: trailing whitespace.
-[32m+[m[32m        body: JSON.stringify({[m[41m[m
-apps/web/src/app/dashboard/page.tsx:94: trailing whitespace.
-[32m+[m[32m          name,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:95: trailing whitespace.
-[32m+[m[32m          type,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:96: trailing whitespace.
-[32m+[m[32m          opening_balance_cents: openingBalance ? parseBRLToCents(openingBalance) : 0,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:97: trailing whitespace.
-[32m+[m[32m        }),[m[41m[m
-apps/web/src/app/dashboard/page.tsx:98: trailing whitespace.
-[32m+[m[32m      });[m[41m[m
-apps/web/src/app/dashboard/page.tsx:99: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:100: trailing whitespace.
-[32m+[m[32m      if (!response.ok) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:101: trailing whitespace.
-[32m+[m[32m        throw Error(await response.text());[m[41m[m
-apps/web/src/app/dashboard/page.tsx:102: trailing whitespace.
-[32m+[m[32m      }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:103: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:104: trailing whitespace.
-[32m+[m[32m      setName('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:105: trailing whitespace.
-[32m+[m[32m      setOpeningBalance('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:106: trailing whitespace.
-[32m+[m[32m      await load();[m[41m[m
-apps/web/src/app/dashboard/page.tsx:107: trailing whitespace.
-[32m+[m[32m    } catch (e) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:108: trailing whitespace.
-[32m+[m[32m      setError(String(e));[m[41m[m
-apps/web/src/app/dashboard/page.tsx:109: trailing whitespace.
-[32m+[m[32m    } finally {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:110: trailing whitespace.
-[32m+[m[32m      setBusy(false);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:111: trailing whitespace.
-[32m+[m[32m    }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:112: trailing whitespace.
-[32m+[m[32m  }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:113: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:114: trailing whitespace.
-[32m+[m[32m  async function addTransaction(e: React.FormEvent) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:115: trailing whitespace.
-[32m+[m[32m    e.preventDefault();[m[41m[m
-apps/web/src/app/dashboard/page.tsx:116: trailing whitespace.
-[32m+[m[32m    setBusy(true);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:117: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:118: trailing whitespace.
-[32m+[m[32m    try {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:119: trailing whitespace.
-[32m+[m[32m      const cents = Math.round(Number(amount.replace(',', '.')) * 100);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:120: trailing whitespace.
-[32m+[m[32m      if (!Number.isSafeInteger(cents) || cents <= 0) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:121: trailing whitespace.
-[32m+[m[32m        throw Error('Informe valor positivo válido');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:122: trailing whitespace.
-[32m+[m[32m      }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:123: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:124: trailing whitespace.
-[32m+[m[32m      const date = new Date().toLocaleDateString('en-CA');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:125: trailing whitespace.
-[32m+[m[32m      const response = await fetch('/api/transactions', {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:126: trailing whitespace.
-[32m+[m[32m        method: 'POST',[m[41m[m
-apps/web/src/app/dashboard/page.tsx:127: trailing whitespace.
-[32m+[m[32m        headers: { 'Content-Type': 'application/json' },[m[41m[m
-apps/web/src/app/dashboard/page.tsx:128: trailing whitespace.
-[32m+[m[32m        body: JSON.stringify({[m[41m[m
-apps/web/src/app/dashboard/page.tsx:129: trailing whitespace.
-[32m+[m[32m          account_id: accountID,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:130: trailing whitespace.
-[32m+[m[32m          kind,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:131: trailing whitespace.
-[32m+[m[32m          amount_cents: cents,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:132: trailing whitespace.
-[32m+[m[32m          description,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:133: trailing whitespace.
-[32m+[m[32m          occurred_on: date,[m[41m[m
-apps/web/src/app/dashboard/page.tsx:134: trailing whitespace.
-[32m+[m[32m        }),[m[41m[m
-apps/web/src/app/dashboard/page.tsx:135: trailing whitespace.
-[32m+[m[32m      });[m[41m[m
-apps/web/src/app/dashboard/page.tsx:136: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:137: trailing whitespace.
-[32m+[m[32m      if (!response.ok) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:138: trailing whitespace.
-[32m+[m[32m        throw Error(await response.text());[m[41m[m
-apps/web/src/app/dashboard/page.tsx:139: trailing whitespace.
-[32m+[m[32m      }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:140: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:141: trailing whitespace.
-[32m+[m[32m      setAmount('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:142: trailing whitespace.
-[32m+[m[32m      setDescription('');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:143: trailing whitespace.
-[32m+[m[32m      await load();[m[41m[m
-apps/web/src/app/dashboard/page.tsx:144: trailing whitespace.
-[32m+[m[32m    } catch (e) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:145: trailing whitespace.
-[32m+[m[32m      setError(String(e));[m[41m[m
-apps/web/src/app/dashboard/page.tsx:146: trailing whitespace.
-[32m+[m[32m    } finally {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:147: trailing whitespace.
-[32m+[m[32m      setBusy(false);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:148: trailing whitespace.
-[32m+[m[32m    }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:149: trailing whitespace.
-[32m+[m[32m  }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:150: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:151: trailing whitespace.
-[32m+[m[32m  function parseBRLToCents(value: string): number {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:152: trailing whitespace.
-[32m+[m[32m    const input = value.trim();[m[41m[m
-apps/web/src/app/dashboard/page.tsx:153: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:154: trailing whitespace.
-[32m+[m[32m    if (!input) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:155: trailing whitespace.
-[32m+[m[32m      throw new Error('Informe um valor válido');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:156: trailing whitespace.
-[32m+[m[32m    }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:157: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:158: trailing whitespace.
-[32m+[m[32m    const vaidFormat = /^(\d{1,3}(\.\d{3})*|\d+)(,\d{1,2})?$/;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:159: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:160: trailing whitespace.
-[32m+[m[32m    if (!vaidFormat.test(input)) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:161: trailing whitespace.
-[32m+[m[32m      throw new Error('Valor inválido. Use o formato correto, ex.: 1.234,56');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:162: trailing whitespace.
-[32m+[m[32m    }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:163: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:164: trailing whitespace.
-[32m+[m[32m    const normalized = input.replace(/\./g, '');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:165: trailing whitespace.
-[32m+[m[32m    const [reais, centavos = ''] = normalized.split(',');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:166: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:167: trailing whitespace.
-[32m+[m[32m    const result = Number(reais) * 100 + Number(centavos.padEnd(2, '0'));[m[41m[m
-apps/web/src/app/dashboard/page.tsx:168: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:169: trailing whitespace.
-[32m+[m[32m    if (!Number.isSafeInteger(result)) {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:170: trailing whitespace.
-[32m+[m[32m      throw new Error('Valor inválido. Use o formato correto, ex.: 1.234,56');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:171: trailing whitespace.
-[32m+[m[32m    }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:172: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:173: trailing whitespace.
-[32m+[m[32m    return result;[m[41m[m
-apps/web/src/app/dashboard/page.tsx:174: trailing whitespace.
-[32m+[m[32m  }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:175: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:176: trailing whitespace.
-[32m+[m[32m  const total = accounts.reduce((sum, account) => sum + account.balance_cents, 0);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:177: trailing whitespace.
-[32m+[m[32m  const income = transactions[m[41m[m
-apps/web/src/app/dashboard/page.tsx:178: trailing whitespace.
-[32m+[m[32m    .filter((transaction) => transaction.kind === 'income')[m[41m[m
-apps/web/src/app/dashboard/page.tsx:179: trailing whitespace.
-[32m+[m[32m    .reduce((sum, transaction) => sum + transaction.amount_cents, 0);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:180: trailing whitespace.
-[32m+[m[32m  const expenses = transactions[m[41m[m
-apps/web/src/app/dashboard/page.tsx:181: trailing whitespace.
-[32m+[m[32m    .filter((transaction) => transaction.kind === 'expense')[m[41m[m
-apps/web/src/app/dashboard/page.tsx:182: trailing whitespace.
-[32m+[m[32m    .reduce((sum, transaction) => sum + transaction.amount_cents, 0);[m[41m[m
-apps/web/src/app/dashboard/page.tsx:183: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:184: trailing whitespace.
-[32m+[m[32m  return ([m[41m[m
-apps/web/src/app/dashboard/page.tsx:185: trailing whitespace.
-[32m+[m[32m    <div className="min-h-screen md:flex">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:186: trailing whitespace.
-[32m+[m[32m      <aside className="md:w-64 md:min-h-screen border-b md:border-b-0 md:border-r border-slate-800 p-6">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:187: trailing whitespace.
-[32m+[m[32m        <div className="flex items-center gap-3 font-extrabold">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:188: trailing whitespace.
-[32m+[m[32m          <WalletCards className="text-blue-400" /> Prevention Finance[m[41m[m
-apps/web/src/app/dashboard/page.tsx:189: trailing whitespace.
-[32m+[m[32m        </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:190: trailing whitespace.
-[32m+[m[32m        <div className="mt-12 hidden md:block">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:191: trailing whitespace.
-[32m+[m[32m          <div className="navlink active flex gap-3 items-center">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:192: trailing whitespace.
-[32m+[m[32m            <LayoutDashboard size={17} /> Visão geral[m[41m[m
-apps/web/src/app/dashboard/page.tsx:193: trailing whitespace.
-[32m+[m[32m          </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:194: trailing whitespace.
-[32m+[m[32m          <div className="navlink flex gap-3 items-center">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:195: trailing whitespace.
-[32m+[m[32m            <ArrowRightLeft size={17} /> Transações[m[41m[m
-apps/web/src/app/dashboard/page.tsx:196: trailing whitespace.
-[32m+[m[32m          </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:197: trailing whitespace.
-[32m+[m[32m        </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:198: trailing whitespace.
-[32m+[m[32m        <button[m[41m[m
-apps/web/src/app/dashboard/page.tsx:199: trailing whitespace.
-[32m+[m[32m          className="subtle mt-7 text-sm flex items-center gap-2"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:200: trailing whitespace.
-[32m+[m[32m          onClick={async () => {[m[41m[m
-apps/web/src/app/dashboard/page.tsx:201: trailing whitespace.
-[32m+[m[32m            await fetch('/api/auth/logout', { method: 'POST' });[m[41m[m
-apps/web/src/app/dashboard/page.tsx:202: trailing whitespace.
-[32m+[m[32m            router.push('/');[m[41m[m
-apps/web/src/app/dashboard/page.tsx:203: trailing whitespace.
-[32m+[m[32m          }}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:204: trailing whitespace.
-[32m+[m[32m        >[m[41m[m
-apps/web/src/app/dashboard/page.tsx:205: trailing whitespace.
-[32m+[m[32m          <LogOut size={16} /> Sair[m[41m[m
-apps/web/src/app/dashboard/page.tsx:206: trailing whitespace.
-[32m+[m[32m        </button>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:207: trailing whitespace.
-[32m+[m[32m      </aside>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:208: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:209: trailing whitespace.
-[32m+[m[32m      <main className="flex-1 max-w-6xl mx-auto p-5 md:p-10 w-full">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:210: trailing whitespace.
-[32m+[m[32m        <div className="flex flex-wrap justify-between gap-3 items-start mb-8">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:211: trailing whitespace.
-[32m+[m[32m          <div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:212: trailing whitespace.
-[32m+[m[32m            <p className="tag">FINANCE OVERVIEW</p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:213: trailing whitespace.
-[32m+[m[32m            <h1 className="text-3xl font-bold mt-2">Visão geral</h1>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:214: trailing whitespace.
-[32m+[m[32m            <p className="subtle mt-2">Acompanhe os seus dados reais.</p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:215: trailing whitespace.
-[32m+[m[32m          </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:216: trailing whitespace.
-[32m+[m[32m          <button[m[41m[m
-apps/web/src/app/dashboard/page.tsx:217: trailing whitespace.
-[32m+[m[32m            className="subtle flex gap-2 items-center"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:218: trailing whitespace.
-[32m+[m[32m            onClick={() => void load()}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:219: trailing whitespace.
-[32m+[m[32m          >[m[41m[m
-apps/web/src/app/dashboard/page.tsx:220: trailing whitespace.
-[32m+[m[32m            <RefreshCw size={16} /> Atualizar[m[41m[m
-apps/web/src/app/dashboard/page.tsx:221: trailing whitespace.
-[32m+[m[32m          </button>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:222: trailing whitespace.
-[32m+[m[32m        </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:223: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:224: trailing whitespace.
-[32m+[m[32m        {error && ([m[41m[m
-apps/web/src/app/dashboard/page.tsx:225: trailing whitespace.
-[32m+[m[32m          <div role="alert" className="panel text-red-300 mb-6">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:226: trailing whitespace.
-[32m+[m[32m            {error}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:227: trailing whitespace.
-[32m+[m[32m          </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:228: trailing whitespace.
-[32m+[m[32m        )}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:229: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:230: trailing whitespace.
-[32m+[m[32m        {loading ? ([m[41m[m
-apps/web/src/app/dashboard/page.tsx:231: trailing whitespace.
-[32m+[m[32m          <p className="subtle">Carregando...</p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:232: trailing whitespace.
-[32m+[m[32m        ) : ([m[41m[m
-apps/web/src/app/dashboard/page.tsx:233: trailing whitespace.
-[32m+[m[32m          <>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:234: trailing whitespace.
-[32m+[m[32m            <div className="grid md:grid-cols-3 gap-4 mb-7">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:235: trailing whitespace.
-[32m+[m[32m              <div className="panel">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:236: trailing whitespace.
-[32m+[m[32m                <p className="tag">Saldo total</p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:237: trailing whitespace.
-[32m+[m[32m                <p className="stat mt-3">{brl(total)}</p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:238: trailing whitespace.
-[32m+[m[32m              </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:239: trailing whitespace.
-[32m+[m[32m              <div className="panel">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:240: trailing whitespace.
-[32m+[m[32m                <p className="tag">Receitas registradas</p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:241: trailing whitespace.
-[32m+[m[32m                <p className="stat mt-3 text-emerald-400">{brl(income)}</p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:242: trailing whitespace.
-[32m+[m[32m              </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:243: trailing whitespace.
-[32m+[m[32m              <div className="panel">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:244: trailing whitespace.
-[32m+[m[32m                <p className="tag">Despesas registradas</p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:245: trailing whitespace.
-[32m+[m[32m                <p className="stat mt-3 text-rose-300">{brl(expenses)}</p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:246: trailing whitespace.
-[32m+[m[32m              </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:247: trailing whitespace.
-[32m+[m[32m            </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:248: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:249: trailing whitespace.
-[32m+[m[32m            <div className="grid lg:grid-cols-2 gap-5 mb-5">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:250: trailing whitespace.
-[32m+[m[32m              <section className="panel">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:251: trailing whitespace.
-[32m+[m[32m                <h2 className="font-semibold text-lg mb-4">Minhas contas</h2>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:252: trailing whitespace.
-[32m+[m[32m                {accounts.length === 0 ? ([m[41m[m
-apps/web/src/app/dashboard/page.tsx:253: trailing whitespace.
-[32m+[m[32m                  <p className="subtle text-sm mb-4">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:254: trailing whitespace.
-[32m+[m[32m                    Você ainda não possui contas.[m[41m[m
-apps/web/src/app/dashboard/page.tsx:255: trailing whitespace.
-[32m+[m[32m                  </p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:256: trailing whitespace.
-[32m+[m[32m                ) : ([m[41m[m
-apps/web/src/app/dashboard/page.tsx:257: trailing whitespace.
-[32m+[m[32m                  <div className="space-y-3 mb-5">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:258: trailing whitespace.
-[32m+[m[32m                    {accounts.map((account) => ([m[41m[m
-apps/web/src/app/dashboard/page.tsx:259: trailing whitespace.
-[32m+[m[32m                      <div[m[41m[m
-apps/web/src/app/dashboard/page.tsx:260: trailing whitespace.
-[32m+[m[32m                        key={account.id}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:261: trailing whitespace.
-[32m+[m[32m                        className="flex justify-between gap-3 border-b border-slate-700 pb-3"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:262: trailing whitespace.
-[32m+[m[32m                      >[m[41m[m
-apps/web/src/app/dashboard/page.tsx:263: trailing whitespace.
-[32m+[m[32m                        <span>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:264: trailing whitespace.
-[32m+[m[32m                          {account.name}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:265: trailing whitespace.
-[32m+[m[32m                          <span className="subtle text-xs ml-2">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:266: trailing whitespace.
-[32m+[m[32m                            {account.type}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:267: trailing whitespace.
-[32m+[m[32m                          </span>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:268: trailing whitespace.
-[32m+[m[32m                        </span>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:269: trailing whitespace.
-[32m+[m[32m                        <strong>{brl(account.balance_cents)}</strong>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:270: trailing whitespace.
-[32m+[m[32m                      </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:271: trailing whitespace.
-[32m+[m[32m                    ))}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:272: trailing whitespace.
-[32m+[m[32m                  </div>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:273: trailing whitespace.
-[32m+[m[32m                )}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:274: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:275: trailing whitespace.
-[32m+[m[32m                <form onSubmit={addAccount} className="space-y-3">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:276: trailing whitespace.
-[32m+[m[32m                  <p className="tag">Adicionar conta</p>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:277: trailing whitespace.
-[32m+[m[32m                  <input[m[41m[m
-apps/web/src/app/dashboard/page.tsx:278: trailing whitespace.
-[32m+[m[32m                    className="field"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:279: trailing whitespace.
-[32m+[m[32m                    maxLength={100}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:280: trailing whitespace.
-[32m+[m[32m                    required[m[41m[m
-apps/web/src/app/dashboard/page.tsx:281: trailing whitespace.
-[32m+[m[32m                    placeholder="Ex.: Conta principal"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:282: trailing whitespace.
-[32m+[m[32m                    value={name}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:283: trailing whitespace.
-[32m+[m[32m                    onChange={(e) => setName(e.target.value)}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:284: trailing whitespace.
-[32m+[m[32m                  />[m[41m[m
-apps/web/src/app/dashboard/page.tsx:285: trailing whitespace.
-[32m+[m[32m                  <select[m[41m[m
-apps/web/src/app/dashboard/page.tsx:286: trailing whitespace.
-[32m+[m[32m                    className="field"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:287: trailing whitespace.
-[32m+[m[32m                    value={type}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:288: trailing whitespace.
-[32m+[m[32m                    onChange={(e) => setType(e.target.value)}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:289: trailing whitespace.
-[32m+[m[32m                  >[m[41m[m
-apps/web/src/app/dashboard/page.tsx:290: trailing whitespace.
-[32m+[m[32m                    <option value="checking">Conta corrente</option>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:291: trailing whitespace.
-[32m+[m[32m                    <option value="savings">Poupança</option>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:292: trailing whitespace.
-[32m+[m[32m                    <option value="cash">Dinheiro</option>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:293: trailing whitespace.
-[32m+[m[32m                    <option value="other">Outra</option>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:294: trailing whitespace.
-[32m+[m[32m                  </select>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:295: trailing whitespace.
-[32m+[m[32m                  <label className="block text-sm">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:296: trailing whitespace.
-[32m+[m[32m                    Saldo inicial em R$[m[41m[m
-apps/web/src/app/dashboard/page.tsx:297: trailing whitespace.
-[32m+[m[32m                    <input[m[41m[m
-apps/web/src/app/dashboard/page.tsx:298: trailing whitespace.
-[32m+[m[32m                      className="field mt-2"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:299: trailing whitespace.
-[32m+[m[32m                      type="text"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:300: trailing whitespace.
-[32m+[m[32m                      inputMode="decimal"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:301: trailing whitespace.
-[32m+[m[32m                      placeholder="0,00"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:302: trailing whitespace.
-[32m+[m[32m                      value={openingBalance}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:303: trailing whitespace.
-[32m+[m[32m                      onChange={(e) => setOpeningBalance(e.target.value)}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:304: trailing whitespace.
-[32m+[m[32m                    />[m[41m[m
-apps/web/src/app/dashboard/page.tsx:305: trailing whitespace.
-[32m+[m[32m                  </label>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:306: trailing whitespace.
-[32m+[m[32m                  <button disabled={busy} className="btn flex gap-2 items-center">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:307: trailing whitespace.
-[32m+[m[32m                    <Plus size={16} /> Criar conta[m[41m[m
-apps/web/src/app/dashboard/page.tsx:308: trailing whitespace.
-[32m+[m[32m                  </button>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:309: trailing whitespace.
-[32m+[m[32m                </form>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:310: trailing whitespace.
-[32m+[m[32m              </section>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:311: trailing whitespace.
-[32m+[m[41m[m
-apps/web/src/app/dashboard/page.tsx:312: trailing whitespace.
-[32m+[m[32m              <section className="panel">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:313: trailing whitespace.
-[32m+[m[32m                <h2 className="font-semibold text-lg mb-4">Novo lançamento</h2>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:314: trailing whitespace.
-[32m+[m[32m                <form onSubmit={addTransaction} className="space-y-4">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:315: trailing whitespace.
-[32m+[m[32m                  <label className="block text-sm">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:316: trailing whitespace.
-[32m+[m[32m                    Conta[m[41m[m
-apps/web/src/app/dashboard/page.tsx:317: trailing whitespace.
-[32m+[m[32m                    <select[m[41m[m
-apps/web/src/app/dashboard/page.tsx:318: trailing whitespace.
-[32m+[m[32m                      className="field mt-2"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:319: trailing whitespace.
-[32m+[m[32m                      required[m[41m[m
-apps/web/src/app/dashboard/page.tsx:320: trailing whitespace.
-[32m+[m[32m                      value={accountID}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:321: trailing whitespace.
-[32m+[m[32m                      onChange={(e) => setAccountID(e.target.value)}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:322: trailing whitespace.
-[32m+[m[32m                    >[m[41m[m
-apps/web/src/app/dashboard/page.tsx:323: trailing whitespace.
-[32m+[m[32m                      {accounts.map((account) => ([m[41m[m
-apps/web/src/app/dashboard/page.tsx:324: trailing whitespace.
-[32m+[m[32m                        <option value={account.id} key={account.id}>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:325: trailing whitespace.
-[32m+[m[32m                          {account.name}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:326: trailing whitespace.
-[32m+[m[32m                        </option>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:327: trailing whitespace.
-[32m+[m[32m                      ))}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:328: trailing whitespace.
-[32m+[m[32m                    </select>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:329: trailing whitespace.
-[32m+[m[32m                  </label>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:330: trailing whitespace.
-[32m+[m[32m                  <label className="block text-sm">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:331: trailing whitespace.
-[32m+[m[32m                    Tipo[m[41m[m
-apps/web/src/app/dashboard/page.tsx:332: trailing whitespace.
-[32m+[m[32m                    <select[m[41m[m
-apps/web/src/app/dashboard/page.tsx:333: trailing whitespace.
-[32m+[m[32m                      className="field mt-2"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:334: trailing whitespace.
-[32m+[m[32m                      value={kind}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:335: trailing whitespace.
-[32m+[m[32m                      onChange={(e) =>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:336: trailing whitespace.
-[32m+[m[32m                        setKind(e.target.value as 'income' | 'expense')[m[41m[m
-apps/web/src/app/dashboard/page.tsx:337: trailing whitespace.
-[32m+[m[32m                      }[m[41m[m
-apps/web/src/app/dashboard/page.tsx:338: trailing whitespace.
-[32m+[m[32m                    >[m[41m[m
-apps/web/src/app/dashboard/page.tsx:339: trailing whitespace.
-[32m+[m[32m                      <option value="expense">Despesa</option>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:340: trailing whitespace.
-[32m+[m[32m                      <option value="income">Receita</option>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:341: trailing whitespace.
-[32m+[m[32m                    </select>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:342: trailing whitespace.
-[32m+[m[32m                  </label>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:343: trailing whitespace.
-[32m+[m[32m                  <label className="block text-sm">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:344: trailing whitespace.
-[32m+[m[32m                    Valor em R$[m[41m[m
-apps/web/src/app/dashboard/page.tsx:345: trailing whitespace.
-[32m+[m[32m                    <input[m[41m[m
-apps/web/src/app/dashboard/page.tsx:346: trailing whitespace.
-[32m+[m[32m                      className="field mt-2"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:347: trailing whitespace.
-[32m+[m[32m                      required[m[41m[m
-apps/web/src/app/dashboard/page.tsx:348: trailing whitespace.
-[32m+[m[32m                      inputMode="decimal"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:349: trailing whitespace.
-[32m+[m[32m                      placeholder="49,90"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:350: trailing whitespace.
-[32m+[m[32m                      value={amount}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:351: trailing whitespace.
-[32m+[m[32m                      onChange={(e) => setAmount(e.target.value)}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:352: trailing whitespace.
-[32m+[m[32m                    />[m[41m[m
-apps/web/src/app/dashboard/page.tsx:353: trailing whitespace.
-[32m+[m[32m                  </label>[m[41m[m
-apps/web/src/app/dashboard/page.tsx:354: trailing whitespace.
-[32m+[m[32m                  <label className="block text-sm">[m[41m[m
-apps/web/src/app/dashboard/page.tsx:355: trailing whitespace.
-[32m+[m[32m                    Descrição[m[41m[m
-apps/web/src/app/dashboard/page.tsx:356: trailing whitespace.
-[32m+[m[32m                    <input[m[41m[m
-apps/web/src/app/dashboard/page.tsx:357: trailing whitespace.
-[32m+[m[32m                      className="field mt-2"[m[41m[m
-apps/web/src/app/dashboard/page.tsx:358: trailing whitespace.
-[32m+[m[32m                      required[m[41m[m
-apps/web/src/app/dashboard/page.tsx:359: trailing whitespace.
-[32m+[m[32m                      maxLength={255}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:360: trailing whitespace.
-[32m+[m[32m                      value={description}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:361: trailing whitespace.
-[32m+[m[32m                      onChange={(e) => setDescription(e.target.value)}[m[41m[m
-apps/web/src/app/dashboard/page.tsx:362: trai
