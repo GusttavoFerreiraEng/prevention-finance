@@ -1,0 +1,147 @@
+name: prevention-finance-production
+x-service-logging: &service-logging
+  driver: json-file
+  options: { max-size: '10m', max-file: '3' }
+services:
+  db:
+    image: mysql:8.4
+    logging: *service-logging
+    environment:
+      MYSQL_DATABASE: apiautenticacao
+      MYSQL_USER: auth_migrator
+      MYSQL_PASSWORD: ${MYSQL_MIGRATION_PASSWORD:?Configure MYSQL_MIGRATION_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Configure MYSQL_ROOT_PASSWORD}
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD:?Configure MYSQL_APP_PASSWORD}
+    volumes:
+      - auth_db:/var/lib/mysql
+      - ./ops/init/mysql-runtime.sh:/docker-entrypoint-initdb.d/20-runtime.sh:ro
+    networks: [private]
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 -u auth_migrator -p"$$MYSQL_PASSWORD" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+  postgres:
+    image: postgres:16-alpine
+    logging: *service-logging
+    environment:
+      POSTGRES_USER: finance_migrator
+      POSTGRES_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?Configure POSTGRES_MIGRATION_PASSWORD}
+      POSTGRES_DB: prevention_finance
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Configure POSTGRES_APP_PASSWORD}
+    volumes:
+      - finance_db:/var/lib/postgresql/data
+      - ./ops/init/postgres-runtime.sh:/docker-entrypoint-initdb.d/20-runtime.sh:ro
+    networks: [private]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U finance_migrator -d prevention_finance']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  auth-migrate:
+    logging: *service-logging
+    build:
+      context: ./services/auth-api
+      dockerfile: ../../.devcontainer/docker/auth.Dockerfile
+    command: [--migrate]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PublicBaseUrl: ${PUBLIC_BASE_URL:?Configure PUBLIC_BASE_URL}
+      ConnectionStrings__DefaultConnection: Server=db;Database=apiautenticacao;User=auth_migrator;Password=${MYSQL_MIGRATION_PASSWORD};
+      jwt__Key: ${JWT_KEY:?Configure JWT_KEY}
+      Proxy__SharedKey: ${BFF_PROXY_KEY:?Configure BFF_PROXY_KEY}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [private]
+    restart: 'no'
+  auth-api:
+    logging: *service-logging
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    build:
+      context: ./services/auth-api
+      dockerfile: ../../.devcontainer/docker/auth.Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://0.0.0.0:5000
+      PublicBaseUrl: ${PUBLIC_BASE_URL:?Configure PUBLIC_BASE_URL}
+      Database__AutoMigrate: 'false'
+      ConnectionStrings__DefaultConnection: Server=db;Database=apiautenticacao;User=auth_app;Password=${MYSQL_APP_PASSWORD};
+      jwt__Key: ${JWT_KEY}
+      Proxy__SharedKey: ${BFF_PROXY_KEY}
+      jwt__Issuer: prevention-auth
+      jwt__Audience: prevention-finance
+      Authentication__Mode: GoogleOnly
+      Authentication__Google__Enabled: 'true'
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:?Configure GOOGLE_CLIENT_ID}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:?Configure GOOGLE_CLIENT_SECRET}
+      DataProtection__KeyPath: /keys
+      Logging__LogLevel__Microsoft.EntityFrameworkCore.Database.Command: Warning
+    volumes: [auth_keys:/keys]
+    networks: [private]
+    depends_on:
+      auth-migrate: { condition: service_completed_successfully }
+    restart: unless-stopped
+  finance-migrate:
+    logging: *service-logging
+    build: ./services/finance-api
+    environment:
+      DATABASE_URL: postgres://finance_migrator:${POSTGRES_MIGRATION_PASSWORD}@postgres:5432/prevention_finance?sslmode=disable
+      MIGRATE_ONLY: 'true'
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [private]
+    restart: 'no'
+  finance-api:
+    logging: *service-logging
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    build: ./services/finance-api
+    environment:
+      PORT: '8081'
+      DATABASE_URL: postgres://finance_app:${POSTGRES_APP_PASSWORD}@postgres:5432/prevention_finance?sslmode=disable
+      AUTO_MIGRATE: 'false'
+      AUTH_VALIDATE_URL: http://auth-api:5000/internal/auth/validate
+    depends_on:
+      finance-migrate: { condition: service_completed_successfully }
+      auth-api: { condition: service_started }
+    networks: [private]
+    restart: unless-stopped
+  web:
+    logging: *service-logging
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    build: { context: ./apps/web, dockerfile: Dockerfile }
+    environment:
+      AUTH_API_URL: http://auth-api:5000
+      FINANCE_API_URL: http://finance-api:8081
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+      BFF_PROXY_KEY: ${BFF_PROXY_KEY}
+      TRUST_PROXY_HEADERS: 'true'
+    networks: [private, edge]
+    depends_on: [auth-api, finance-api]
+    restart: unless-stopped
+  proxy:
+    image: caddy:2-alpine
+    logging: *service-logging
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?Configure APP_DOMAIN}
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on: [web]
+    restart: unless-stopped
+networks:
+  private: {}
+  edge: {}
+volumes:
+  auth_db: {}
+  finance_db: {}
+  auth_keys: {}
+  caddy_data: {}
+  caddy_config: {}

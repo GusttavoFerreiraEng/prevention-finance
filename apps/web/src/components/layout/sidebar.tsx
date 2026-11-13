@@ -61,7 +61,7 @@ export function Sidebar({
   onClose,
   busy,
 }: {
-  active: Section;
+  active: Section | "configuracoes";
   onNavigate: (section: Section) => void;
   onLogout: () => void;
   open: boolean;
@@ -78,7 +78,15 @@ export function Sidebar({
     return (
       <div className="sidebar-inner">
         <div className="sidebar-brand">
-          <Link href="/dashboard" aria-label="Prevention Finance, início">
+          <Link
+            href="/dashboard"
+            aria-label="Prevention Finance, início"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate("visao-geral");
+              onClose();
+            }}
+          >
             <Brand />
           </Link>
           {mobile && (
@@ -105,7 +113,9 @@ export function Sidebar({
                   key={key}
                   className={`sidebar-link ${active === key ? "is-active" : ""}`}
                   aria-current={active === key ? "page" : undefined}
-                  aria-controls={`secao-${key}`}
+                  aria-controls={
+                    active === "configuracoes" ? undefined : `secao-${key}`
+                  }
                   onClick={() => {
                     onNavigate(key as Section);
                     onClose();
@@ -117,9 +127,14 @@ export function Sidebar({
                 </button>
               );
             })}
-          <Link href="/configuracoes" className="sidebar-link">
+          <Link
+            href="/configuracoes"
+            className={`sidebar-link ${active === "configuracoes" ? "is-active" : ""}`}
+            aria-current={active === "configuracoes" ? "page" : undefined}
+          >
             <Settings2 size={17} strokeWidth={1.6} />
             Configurações
+            {active === "configuracoes" && <span className="nav-dot" />}
           </Link>
         </nav>
         <div className="sidebar-bottom">

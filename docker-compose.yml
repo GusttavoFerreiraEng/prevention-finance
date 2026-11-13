@@ -1,32 +1,3 @@
-services:
-  postgres:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: prevention_finance
-      POSTGRES_USER: finance
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-    volumes:
-      - finance_db:/var/lib/postgresql/data
-      - ./services/finance-api/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U finance -d prevention_finance"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    ports:
-      - "127.0.0.1:5433:5432"
-  finance-api:
-    build: ./services/finance-api
-    restart: unless-stopped
-    environment:
-      PORT: "8081"
-      DATABASE_URL: postgres://finance:${POSTGRES_PASSWORD}@postgres:5432/prevention_finance?sslmode=disable
-      AUTH_VALIDATE_URL: ${AUTH_VALIDATE_URL:?Set AUTH_VALIDATE_URL}
-    depends_on:
-      postgres:
-        condition: service_healthy
-    ports:
-      - "127.0.0.1:8081:8081"
-volumes:
-  finance_db:
+# Compatibilidade: a configuração canônica está em compose.yaml.
+include:
+  - ./compose.yaml

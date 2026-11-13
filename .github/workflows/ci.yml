@@ -1,0 +1,59 @@
+name: MVP checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+          token: ${{ secrets.SUBMODULES_TOKEN || github.token }}
+      - uses: actions/setup-node@v7
+        with: {node-version: '24', cache: npm, cache-dependency-path: apps/web/package-lock.json}
+      - run: npm ci && npm run lint && npm test && npm run build && npm audit --audit-level=moderate
+        working-directory: apps/web
+  auth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+          token: ${{ secrets.SUBMODULES_TOKEN || github.token }}
+      - run: docker compose -p ci-auth -f compose.test.yaml --profile test run --build --rm auth-tests
+      - run: docker compose -p ci-auth -f compose.test.yaml --profile test run --rm --no-deps auth-tests dotnet restore ApiAutenticacao.Tests/ApiAutenticacao.Tests.csproj -p:TreatWarningsAsErrors=true -p:NuGetAuditMode=all -p:NuGetAuditLevel=low
+      - if: always()
+        run: docker compose -p ci-auth -f compose.test.yaml --profile test down -v
+  finance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - run: docker compose -p ci-finance -f compose.test.yaml --profile test run --build --rm finance-tests
+      - run: docker compose -p ci-finance -f compose.test.yaml --profile test run --rm --no-deps finance-tests sh -c 'go install golang.org/x/vuln/cmd/govulncheck@v1.9.0 && govulncheck ./...'
+      - if: always()
+        run: docker compose -p ci-finance -f compose.test.yaml --profile test down -v
+  configuration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: {persist-credentials: false}
+      - run: docker compose --env-file .env.production.example -f compose.production.yaml config --quiet
+      - run: for script in ops/*.sh ops/init/*.sh; do bash -n "$script"; done && bash ops/test-scripts.sh
+  operations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          submodules: recursive
+          token: ${{ secrets.SUBMODULES_TOKEN || github.token }}
+      - run: VERIFY_BACKUP=1 bash ops/permissions-check.sh

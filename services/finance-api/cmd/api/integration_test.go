@@ -57,6 +57,14 @@ func TestFinancialIntegration(t *testing.T) {
 	if _, err = db.Exec(ctx, string(initial)); err != nil {
 		t.Fatal(err)
 	}
+	// Registro legado permitido antes de existir o limite monetário do MVP.
+	var legacyAccount, legacyMovement string
+	if err = db.QueryRow(ctx, `INSERT INTO accounts(user_id,name,type) VALUES('alice','Legada','cash') RETURNING id::text`).Scan(&legacyAccount); err != nil {
+		t.Fatal(err)
+	}
+	if err = db.QueryRow(ctx, `INSERT INTO transactions(user_id,account_id,kind,amount_cents,description,occurred_on) VALUES('alice',$1,'expense',$2,'Legado','2026-11-10') RETURNING id::text`, legacyAccount, maxCents+1).Scan(&legacyMovement); err != nil {
+		t.Fatal(err)
+	}
 	if err = migrations.Apply(ctx, db); err != nil {
 		t.Fatal(err)
 	}
@@ -104,6 +112,19 @@ func TestFinancialIntegration(t *testing.T) {
 			t.Fatal(err)
 		}
 		return n
+	}
+	if balance(legacyAccount) != -maxCents-1 {
+		t.Fatal("migration changed a legacy amount")
+	}
+	call("bob", "DELETE", "/api/v1/transactions/"+legacyMovement, "", "", 404)
+	call("alice", "DELETE", "/api/v1/transactions/"+legacyMovement, "", "", 200)
+	call("alice", "DELETE", "/api/v1/transactions/"+legacyMovement, "", "", 200)
+	var legacyAmount int64
+	if err = db.QueryRow(ctx, `SELECT amount_cents FROM transactions WHERE id=$1 AND deleted_at IS NOT NULL`, legacyMovement).Scan(&legacyAmount); err != nil || legacyAmount != maxCents+1 || balance(legacyAccount) != 0 {
+		t.Fatal("legacy deletion must preserve its amount and recalculate balance", err)
+	}
+	if _, err = db.Exec(ctx, `INSERT INTO transactions(user_id,account_id,kind,amount_cents,description,occurred_on) VALUES('alice',$1,'expense',$2,'Inválido','2026-11-10')`, legacyAccount, maxCents+1); err == nil {
+		t.Fatal("new active oversized transaction escaped the database limit")
 	}
 	a, b, foreign := account("alice", "Corrente", 10000), account("alice", "Poupança", 2000), account("bob", "Privada", 1000)
 	call("alice", "PATCH", "/api/v1/accounts/"+a, `{"name":"Principal","type":"savings"}`, "", 200)

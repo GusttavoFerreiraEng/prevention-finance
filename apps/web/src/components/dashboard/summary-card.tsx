@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -85,8 +85,13 @@ export function SummaryCards({
       caption: "Receitas menos despesas",
     },
   ];
+  const longValues =
+    summary && items.some(({ field }) => brl(summary[field]).length > 19);
   return (
-    <div className="summary-grid" aria-busy={loading}>
+    <div
+      className={`summary-grid ${longValues ? "has-long-values" : ""}`}
+      aria-busy={loading}
+    >
       {items.map(({ title, field, icon: Icon, tone, caption }, i) => (
         <GlowCard
           key={field}
@@ -98,12 +103,24 @@ export function SummaryCards({
               <Icon size={16} />
             </span>
             <span>{title}</span>
-            <span className="info-tip" tabIndex={0} aria-label={caption}>
+            <span
+              className="info-tip"
+              role="img"
+              tabIndex={0}
+              aria-label={caption}
+            >
               <Info size={13} />
               <span role="tooltip">{caption}</span>
             </span>
           </div>
-          <div className="summary-value">
+          <div
+            className="summary-value"
+            style={
+              {
+                "--money-length": summary ? brl(summary[field]).length : 10,
+              } as CSSProperties
+            }
+          >
             {loading ? (
               <Skeleton className="money-skeleton" />
             ) : summary ? (

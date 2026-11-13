@@ -1,0 +1,17 @@
+{
+  "profile": "product-admin",
+  "sourceRoots": ["apps/web/src"],
+  "locale": "pt-BR",
+  "canonicalMap": "UX-CONTRACT.md",
+  "requiredCapabilities": ["Form", "Scrollbar", "Toast", "Select/Listbox", "Date"],
+  "ownership": {"Select/Listbox": "native", "Date": "native"},
+  "requiredCommands": ["web", "browser"],
+  "commands": {
+    "web": "docker compose run --rm --no-deps web sh -c 'npm run lint && npm test && npm run build'",
+    "browser": "bash ops/test-ui.sh"
+  },
+  "evidence": {
+    "crudFullFlow": "ops/ui-smoke.cjs",
+    "failurePaths": "services/auth-api/ApiAutenticacao.Tests/GoogleIntegrationTests.cs"
+  }
+}

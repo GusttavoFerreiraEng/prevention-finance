@@ -1,5 +1,8 @@
 "use client";
-import { type Ref } from "react";
+
+import { AppForm } from "@/components/ui/app-form";
+import { HeaderPopover } from "@/components/ui/header-popover";
+import { useId, useRef, useState, type Ref } from "react";
 import Link from "next/link";
 import {
   Menu,
@@ -10,11 +13,28 @@ import {
   LogOut,
   Settings2,
 } from "lucide-react";
-import { type Filters } from "@/lib/finance";
+import { periodError, type Filters } from "@/lib/finance";
+
+type Props = {
+  title: string;
+  description: string;
+  overview?: boolean;
+  profile: { email: string } | null;
+  onMenu: () => void;
+  headingRef?: Ref<HTMLHeadingElement>;
+  refresh: () => void;
+  loading: boolean;
+  busy: boolean;
+  logout: () => void;
+  draft?: Filters;
+  period?: Pick<Filters, "from" | "to">;
+  setDraft?: (draft: Filters) => void;
+  apply?: (event: React.FormEvent) => boolean;
+};
 export function DashboardHeader({
   title,
   description,
-  overview,
+  overview = false,
   profile,
   onMenu,
   headingRef,
@@ -26,27 +46,16 @@ export function DashboardHeader({
   loading,
   busy,
   logout,
-}: {
-  title: string;
-  description: string;
-  overview: boolean;
-  profile: { email: string } | null;
-  onMenu: () => void;
-  headingRef: Ref<HTMLHeadingElement>;
-  draft: Filters;
-  period: Pick<Filters, "from" | "to">;
-  setDraft: (draft: Filters) => void;
-  apply: (e: React.FormEvent) => void;
-  refresh: () => void;
-  loading: boolean;
-  busy: boolean;
-  logout: () => void;
-}) {
+}: Props) {
   const initials = profile?.email.slice(0, 2).toUpperCase();
+  const [dateError, setDateError] = useState("");
+  const errorId = useId();
+  const endField = useRef<HTMLInputElement>(null);
   return (
     <header className="dashboard-header reveal">
       <div className="header-title">
         <button
+          type="button"
           className="icon-button mobile-menu-button"
           aria-label="Abrir menu"
           onClick={onMenu}
@@ -62,6 +71,7 @@ export function DashboardHeader({
       </div>
       <div className="header-actions">
         <button
+          type="button"
           className={`icon-button refresh-button ${loading ? "is-loading" : ""}`}
           disabled={loading || busy}
           aria-label="Atualizar dados"
@@ -69,66 +79,118 @@ export function DashboardHeader({
         >
           <RefreshCw size={17} />
         </button>
-        <details className="period-picker">
-          <summary>
-            <CalendarDays size={15} />
-            <span>
-              {period.from.split("-").reverse().slice(0, 2).join("/")} —{" "}
-              {period.to.split("-").reverse().slice(0, 2).join("/")}
-            </span>
-            <ChevronDown size={13} />
-          </summary>
-          <form onSubmit={apply} className="popover period-popover">
-            <h3>Escolha o período</h3>
-            <label>
-              De
-              <input
-                type="date"
-                className="field"
-                required
-                value={draft.from}
-                onChange={(e) => setDraft({ ...draft, from: e.target.value })}
-              />
-            </label>
-            <label>
-              Até
-              <input
-                type="date"
-                className="field"
-                required
-                value={draft.to}
-                onChange={(e) => setDraft({ ...draft, to: e.target.value })}
-              />
-            </label>
-            <button className="btn" disabled={busy || loading}>
-              Aplicar período
-            </button>
-          </form>
-        </details>
-        <details className="user-menu">
-          <summary aria-label="Menu da sua conta">
-            <span className="avatar">
-              {initials || <UserRound size={17} />}
-            </span>
-            {profile && (
-              <span className="user-copy">
-                <strong>Sua conta</strong>
-                <span>{profile.email}</span>
-              </span>
+        {period && draft && apply && setDraft && (
+          <HeaderPopover
+            variant="period"
+            label="Escolher período"
+            trigger={
+              <>
+                <CalendarDays size={15} />
+                <span>
+                  {period.from.split("-").reverse().slice(0, 2).join("/")} —{" "}
+                  {period.to.split("-").reverse().slice(0, 2).join("/")}
+                </span>
+                <ChevronDown size={13} />
+              </>
+            }
+          >
+            {(close) => (
+              <AppForm
+                onSubmit={(event) => {
+                  const invalid = periodError(draft.from, draft.to);
+                  setDateError(invalid);
+                  if (invalid) {
+                    endField.current?.focus();
+                    return;
+                  }
+                  if (apply(event)) close();
+                }}
+                className="period-form"
+              >
+                <h2>Escolha o período</h2>
+                <label>
+                  De
+                  <input
+                    type="date"
+                    className="field"
+                    required
+                    min="1900-01-01"
+                    max="9999-12-31"
+                    value={draft.from}
+                    onChange={(event) => {
+                      setDateError("");
+                      setDraft({ ...draft, from: event.target.value });
+                    }}
+                  />
+                </label>
+                <label>
+                  Até
+                  <input
+                    ref={endField}
+                    type="date"
+                    className="field"
+                    required
+                    min="1900-01-01"
+                    max="9999-12-31"
+                    value={draft.to}
+                    aria-invalid={!!dateError}
+                    aria-describedby={dateError ? errorId : undefined}
+                    onChange={(event) => {
+                      setDateError("");
+                      setDraft({ ...draft, to: event.target.value });
+                    }}
+                  />
+                </label>
+                {dateError && (
+                  <p id={errorId} role="alert" className="field-error">
+                    {dateError}
+                  </p>
+                )}
+                <button className="btn" disabled={busy || loading}>
+                  Aplicar período
+                </button>
+              </AppForm>
             )}
-            <ChevronDown size={13} />
-          </summary>
-          <div className="popover">
-            <Link href="/configuracoes">
-              <Settings2 size={16} />
-              Configurações
-            </Link>
-            <button onClick={logout} disabled={busy}>
-              <LogOut size={16} />
-              Sair
-            </button>
-          </div>
-        </details>
+          </HeaderPopover>
+        )}
+        <HeaderPopover
+          variant="user"
+          label="Menu da sua conta"
+          trigger={
+            <>
+              <span className="avatar">
+                {initials || <UserRound size={17} />}
+              </span>
+              {profile && (
+                <span className="user-copy">
+                  <strong>Sua conta</strong>
+                  <span>{profile.email}</span>
+                </span>
+              )}
+              <ChevronDown size={13} />
+            </>
+          }
+        >
+          {(close) => (
+            <>
+              <Link href="/configuracoes" onClick={close}>
+                <Settings2 size={16} />
+                Configurações
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  logout();
+                }}
+                disabled={busy}
+              >
+                <LogOut size={16} />
+                Sair
+              </button>
+            </>
+          )}
+        </HeaderPopover>
       </div>
     </header>
   );

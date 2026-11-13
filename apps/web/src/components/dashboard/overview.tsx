@@ -30,7 +30,7 @@ export function MovementRow({
         ? ArrowUpRight
         : ArrowLeftRight;
   return (
-    <div className="movement-row">
+    <div className={`movement-row ${brl(item.amount_cents).length>17?'has-long-amount':''}`}>
       <span className={`movement-icon ${item.kind}`}>
         <Icon size={17} strokeWidth={1.7} />
       </span>
@@ -196,7 +196,7 @@ export function Overview({
             <Skeleton className="account-skeleton" />
           </div>
         ) : active.length ? (
-          <div className="wallet-grid">
+          <div className={`wallet-grid ${active.slice(0,4).some(account=>brl(account.balance_cents).length>16)?'has-long-values':''}`}>
             {active.slice(0, 4).map((a, i) => (
               <button
                 className="wallet-mini"

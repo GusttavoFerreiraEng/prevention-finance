@@ -160,6 +160,10 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request, scope string, in
 
 func (s *Server) routes(validator auth.Validator) http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
+		fmt.Fprintf(w, "prevention_http_requests_total %d\nprevention_http_errors_total %d\n", requestCount.Load(), errorCount.Load())
+	})
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 		defer cancel()
@@ -184,7 +188,7 @@ func (s *Server) routes(validator auth.Validator) http.Handler {
 	protected("DELETE /api/v1/transactions/{id}", s.deleteTransaction)
 	protected("POST /api/v1/transfers", s.createTransfer)
 	protected("GET /api/v1/dashboard/summary", s.summary)
-	return mux
+	return observe(mux)
 }
 func main() {
 	ctx := context.Background()
@@ -202,8 +206,13 @@ func main() {
 	if err = pool.Ping(startup); err != nil {
 		log.Fatal(err)
 	}
-	if err = migrations.Apply(startup, pool); err != nil {
-		log.Fatal(err)
+	if os.Getenv("AUTO_MIGRATE") != "false" || os.Getenv("MIGRATE_ONLY") == "true" {
+		if err = migrations.Apply(startup, pool); err != nil {
+			log.Fatal(err)
+		}
+	}
+	if os.Getenv("MIGRATE_ONLY") == "true" {
+		return
 	}
 	validator := auth.Validator{URL: os.Getenv("AUTH_VALIDATE_URL"), Client: &http.Client{Timeout: 8 * time.Second}}
 	if err = validator.Check(); err != nil {

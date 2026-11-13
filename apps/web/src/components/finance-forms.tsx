@@ -1,5 +1,7 @@
 "use client";
 
+import { AppForm } from "@/components/ui/app-form";
+
 import { useRef, useState } from "react";
 import {
   Account,
@@ -78,7 +80,7 @@ export function AccountForm({
     }
   }
   return (
-    <form onSubmit={submit} className="space-y-3 mt-5">
+    <AppForm onSubmit={submit} className="space-y-3 mt-5">
       <h3 className="font-semibold">
         {editing ? "Editar conta" : "Adicionar conta"}
       </h3>
@@ -133,7 +135,7 @@ export function AccountForm({
           </button>
         )}
       </div>
-    </form>
+    </AppForm>
   );
 }
 
@@ -162,7 +164,7 @@ export function CategoryForm({
     }
   }
   return (
-    <form onSubmit={submit} className="space-y-3 mt-5">
+    <AppForm onSubmit={submit} className="space-y-3 mt-5">
       <h3 className="font-semibold">
         {editing ? "Editar categoria" : "Adicionar categoria"}
       </h3>
@@ -198,7 +200,7 @@ export function CategoryForm({
           </button>
         )}
       </div>
-    </form>
+    </AppForm>
   );
 }
 
@@ -260,7 +262,7 @@ export function TransactionForm({
     }
   }
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <AppForm onSubmit={submit} className="space-y-4">
       <h2 className="font-semibold text-lg">
         {editing ? "Editar lançamento" : "Novo lançamento"}
       </h2>
@@ -359,7 +361,7 @@ export function TransactionForm({
           </button>
         )}
       </div>
-    </form>
+    </AppForm>
   );
 }
 
@@ -400,7 +402,7 @@ export function TransferForm({
     }
   }
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <AppForm onSubmit={submit} className="space-y-4">
       <h2 className="font-semibold text-lg">Transferir entre contas</h2>
       <label className="block text-sm">
         Conta de origem
@@ -475,6 +477,6 @@ export function TransferForm({
       <button className="btn" disabled={busy || active.length < 2}>
         Transferir
       </button>
-    </form>
+    </AppForm>
   );
 }

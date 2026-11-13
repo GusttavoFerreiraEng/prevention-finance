@@ -1,2 +1,4 @@
-import AuthForm from '@/components/auth-form';
-export default function ResetPasswordPage() { return <AuthForm mode="reset-password" />; }
+import { LegacyAuthPage } from "@/components/legacy-auth-page";
+export default function ResetPasswordPage() {
+  return <LegacyAuthPage mode="reset-password" />;
+}

@@ -12,10 +12,12 @@ O contrato, os testes e o ponto de continuidade estão em [MVP_STATUS.md](MVP_ST
 O diagnóstico inicial abaixo é histórico; não deve ser usado como lista atual de
 pendências. A sprint de sessões também foi concluída: revogação por login,
 rotação concorrente de refresh e coordenação entre abas foram verificadas.
-A próxima etapa é integrar login com Google, preservando os IDs internos e as
-sessões. SMTP de autenticação e 2FA próprio estão fora do escopo atual por decisão
-do responsável. Os fluxos locais ainda existem até sua substituição. O planejamento
-atualizado está em [MVP_STATUS.md](MVP_STATUS.md).
+A atualização de 13/11/2026 implementa Google OIDC, vínculo seguro preservando IDs,
+GoogleOnly, configuração de produção com privilégios separados, CI, backups e
+observabilidade. Acesso Google real depende das credenciais externas. SMTP e 2FA
+próprio ficam fora de produção. O estado atualizado, incluindo EF Core 10 e
+MySQL 8.4 LTS, está em [MVP_STATUS.md](MVP_STATUS.md). Publicação manual em
+[DEPLOY.md](DEPLOY.md) e operação em [OPS.md](OPS.md).
 
 ## Integração implementada em 12/11/2026
 
@@ -118,10 +120,9 @@ bancos nem atualizam senhas de volumes existentes.
 
 Use [compose.yaml](compose.yaml) para a instalação integrada e adicione
 [compose.dev.local.yaml](compose.dev.local.yaml) para ferramentas locais.
-O [docker-compose.yml](docker-compose.yml) executa somente a parte financeira;
-a URL de autenticação precisa ser acessível nessa rede. O compose independente
-dentro do serviço de autenticação usa `AutenticacaoDb` e conexão como `root`,
-divergindo da instalação integrada. Evite misturar as duas instalações.
+Os composes legados da raiz e de autenticação agora incluem a composição
+canônica. Em produção, [compose.production.yaml](compose.production.yaml) separa
+auth_migrator/auth_app e finance_migrator/finance_app e não publica portas dos bancos.
 
 ## Login curto
 

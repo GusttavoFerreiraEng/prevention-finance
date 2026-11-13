@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { AppForm } from "@/components/ui/app-form";
+import { PasswordField } from "@/components/auth/password-field";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { WalletCards } from "lucide-react";
@@ -47,6 +49,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setError("");
     setMessage("");
     if (needsPassword && password !== confirmation) {
@@ -108,6 +111,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   }
 
   async function resend() {
+    if (busy) return;
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setError("Informe um e-mail válido antes de reenviar.");
       return;
@@ -147,7 +151,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <p className="subtle mt-2 text-sm">{screen.description}</p>
         </div>
         {!completed && (
-          <form onSubmit={submit} className="space-y-4">
+          <AppForm onSubmit={submit} className="space-y-4">
             <label className="block text-sm">
               E-mail
               <input
@@ -176,45 +180,32 @@ export default function AuthForm({ mode }: { mode: Mode }) {
               </label>
             )}
             {mode === "reset-password" && (
-              <label className="block text-sm">
-                Token recebido por e-mail
-                <input
-                  className="field mt-2"
-                  autoComplete="off"
-                  required
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                />
-              </label>
+              <PasswordField
+                id="reset-token"
+                label="Token recebido por e-mail"
+                autoComplete="off"
+                value={token}
+                onChange={setToken}
+              />
             )}
             {needsPassword && (
               <>
-                <label className="block text-sm">
-                  {mode === "register" ? "Senha" : "Nova senha"}
-                  <input
-                    className="field mt-2"
-                    type="password"
-                    autoComplete="new-password"
-                    minLength={8}
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <span className="subtle text-xs">
-                    Use pelo menos 8 caracteres.
-                  </span>
-                </label>
-                <label className="block text-sm">
-                  Confirmar senha
-                  <input
-                    className="field mt-2"
-                    type="password"
-                    autoComplete="new-password"
-                    required
-                    value={confirmation}
-                    onChange={(e) => setConfirmation(e.target.value)}
-                  />
-                </label>
+                <PasswordField
+                  id="new-password"
+                  label={mode === "register" ? "Senha" : "Nova senha"}
+                  autoComplete="new-password"
+                  minLength={8}
+                  value={password}
+                  onChange={setPassword}
+                />
+                <p className="muted small">Use pelo menos 8 caracteres.</p>
+                <PasswordField
+                  id="confirm-password"
+                  label="Confirmar senha"
+                  autoComplete="new-password"
+                  value={confirmation}
+                  onChange={setConfirmation}
+                />
               </>
             )}
             <button disabled={busy} className="btn w-full">
@@ -230,7 +221,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
                 Reenviar código
               </button>
             )}
-          </form>
+          </AppForm>
         )}
         {error && (
           <p role="alert" className="text-red-300 text-sm">

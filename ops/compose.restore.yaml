@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: restore_only_password
+      MYSQL_DATABASE: auth_restore
+    tmpfs: [/var/lib/mysql]
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 -p"$$MYSQL_ROOT_PASSWORD" --silent']
+      interval: 3s
+      timeout: 5s
+      retries: 50
+      start_period: 30s
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: restore_only_password
+      POSTGRES_DB: finance_restore
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d finance_restore']
+      interval: 2s
+      timeout: 3s
+      retries: 30

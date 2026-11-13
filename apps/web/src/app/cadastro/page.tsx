@@ -1,2 +1,4 @@
-import AuthForm from '@/components/auth-form';
-export default function RegisterPage() { return <AuthForm mode="register" />; }
+import { LegacyAuthPage } from "@/components/legacy-auth-page";
+export default function RegisterPage() {
+  return <LegacyAuthPage mode="register" />;
+}

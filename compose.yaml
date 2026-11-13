@@ -40,6 +40,14 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://0.0.0.0:5000
+      PublicBaseUrl: ${PUBLIC_BASE_URL:-http://localhost:3000}
+      Authentication__Mode: ${AUTHENTICATION_MODE:-Hybrid}
+      Authentication__Google__Enabled: ${GOOGLE_ENABLED:-false}
+      Authentication__Google__ClientId: ${GOOGLE_CLIENT_ID:-}
+      Authentication__Google__ClientSecret: ${GOOGLE_CLIENT_SECRET:-}
+      jwt__Key: ${JWT_KEY:?Configure JWT_KEY no arquivo .env}
+      jwt__Issuer: ${JWT_ISSUER:-prevention-auth}
+      jwt__Audience: ${JWT_AUDIENCE:-prevention-finance}
       ConnectionStrings__DefaultConnection: Server=db;Port=3306;Database=apiautenticacao;User=auth_api;Password=${MYSQL_PASSWORD};
     depends_on:
       db:
