@@ -1,8 +1,9 @@
 # O que depende de você para publicar a versão 0.1
 
-O código e os testes são responsabilidade desta implementação. A configuração das
-suas contas externas, os commits/pushes e a publicação ficam com você. O estado
-técnico está em [MVP_STATUS.md](MVP_STATUS.md). Não envie segredos pelo chat.
+O código, os testes e os commits locais estão preparados. O envio ao GitHub foi
+autorizado, mas depende da permissão descrita na etapa 3. A configuração das suas
+contas externas e a publicação do aplicativo ficam com você. O estado técnico está
+em [MVP_STATUS.md](MVP_STATUS.md). Não envie segredos pelo chat.
 
 ## 1. Criar/configurar o cliente Google
 
@@ -37,14 +38,37 @@ pelos testes com provedor controlado.
 
 ## 3. Salvar e publicar os dois repositórios
 
-- [ ] Revisar as alterações no submódulo services/auth-api e no repositório principal.
+- [x] Preparar commits no [submódulo de autenticação](services/auth-api) e no repositório principal.
 - [ ] Publicar primeiro o commit da Auth API e depois o ponteiro dele no monorepo.
 - [ ] Se o submódulo for privado, criar SUBMODULES_TOKEN no GitHub Actions com leitura
   dos repositórios necessários. Se for público, não criar um token sem necessidade.
 - [ ] Conferir todos os jobs do workflow MVP checks no GitHub.
 
-Não houve commit nem push automático. As mudanças do submódulo precisam ser salvas
-no seu próprio repositório; um commit apenas na raiz não inclui o código C# alterado.
+Os commits foram criados após autorização explícita. O push da branch
+`feat/prevention-finance-mvp` para `GusttavoFerreiraEng/ApiAutenticacao` foi tentado
+em 13/11/2026, mas o GitHub recusou a credencial atual com HTTP 403. Nada foi enviado
+ao repositório principal, para não publicar uma referência inacessível do submódulo.
+
+Para liberar o envio neste Codespace existente:
+
+1. Criar um token restrito ao repositório ApiAutenticacao, com **Contents: Read and write**.
+2. Adicionar como secret **GH_TOKEN** do Codespaces, disponível somente para este
+   projeto, e recarregar quando o GitHub solicitar. O token não deve entrar em arquivo versionado.
+3. Autenticar o Git da API com essa credencial. A simples existência de GH_TOKEN
+   não substitui o helper que usa GITHUB_TOKEN; usar a credencial somente nesse
+   repositório, preservando o acesso do projeto principal.
+4. Publicar a API primeiro e depois a main do projeto, mantendo os hashes já testados:
+
+```sh
+git -C services/auth-api push -u origin feat/prevention-finance-mvp
+git push origin main
+```
+
+Esses comandos também podem ser executados em uma máquina já autenticada com acesso
+aos dois repositórios. O procedimento de token para Codespaces existentes segue a
+[documentação oficial do GitHub](https://docs.github.com/en/codespaces/troubleshooting/troubleshooting-authentication-to-a-repository#authenticating-to-repositories-that-you-didnt-create-the-codespace-from).
+Alterar permissões no devcontainer não atualiza o token deste Codespace, mesmo
+após rebuild; essa configuração só se aplica a Codespaces novos.
 
 ## 4. Preparar o servidor e publicar manualmente
 
