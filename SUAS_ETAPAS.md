@@ -38,8 +38,10 @@ A Auth API foi confirmada como **pública** nesta revisão: não é necessário 
 SUBMODULES_TOKEN para leitura pelo CI. Publicar ainda exige sua permissão de escrita.
 Se a visibilidade mudar, rever o acesso.
 
-As referências locais do submódulo mostraram um commit à frente e um atrás de seu
-upstream. Atualizar as referências e conferir a divergência antes de publicar:
+A integração anterior e a publicação da candidata já ocorreram. A revisão-base
+atual da API é `7586112`, e o monorepo aponta para ela. A correção R4 altera as
+dependências e quatro asserções de teste; precisa de um novo commit na API antes
+de atualizar o ponteiro do monorepo. Conferir as referências antes de publicar:
 
 ```sh
 git -C services/auth-api fetch origin
@@ -47,30 +49,30 @@ git -C services/auth-api log --oneline --left-right HEAD...@{upstream}
 git -C services/auth-api status --short
 ```
 
-Conciliar a divergência preservando as mudanças locais. Não usar force push para
-contornar o problema. Depois de revisar, registrar primeiro os testes da API:
+Se o remoto tiver avançado, revisar a divergência preservando as mudanças locais;
+não usar force push. Com a branch `main` atualizada, registrar primeiro a API:
 
 ```sh
-git -C services/auth-api add ApiAutenticacao.Tests/GoogleIntegrationTests.cs ApiAutenticacao.Tests/AccessCompatibilityTests.cs
+git -C services/auth-api add ApiAutenticacao.csproj ApiAutenticacao.Tests/AccessCompatibilityTests.cs
 git -C services/auth-api diff --cached --check
 git -C services/auth-api diff --cached --stat
-git -C services/auth-api commit -m "test: cover local and Google access compatibility"
-git -C services/auth-api push origin HEAD
+git -C services/auth-api commit -m "fix: align MySQL provider with EF Core 10"
+git -C services/auth-api push origin main
 ```
 
-No monorepo, conferir também sua atualização em relação ao remoto, revisar e incluir
-os arquivos novos, as remoções de caches/metadados e o ponteiro atualizado da API:
+Depois de confirmar o push da API, revisar no monorepo o ponteiro atualizado e os
+documentos desta correção. Os outros arquivos da candidata já foram registrados:
 
 ```sh
 bash ops/check-release-tree.sh --worktree
 git status --short
 git diff --stat
-git add .gitignore DEPLOY.md DESIGN.md MVP_STATUS.md MVP_1_0.md OPS.md SUAS_ETAPAS.md UX-CONTRACT.md CHANGELOG.md premium-ui.json apps/web services/auth-api services/finance-api compose.swagger.yaml docs ops
+git add services/auth-api SUAS_ETAPAS.md MVP_1_0.md MVP_STATUS.md docs/relatorios/R4_AUTH_DEPENDENCIAS.md
 git diff --cached --check
 git diff --cached --stat
-git commit -m "feat: prepare Prevention Finance 1.0 candidate"
+git commit -m "fix: update auth submodule after CI dependency validation"
 bash ops/check-release-tree.sh --require-clean
-git push origin HEAD
+git push origin main
 ```
 
 Se houver proteção de branch, seguir o fluxo de branch/PR do repositório. Os comandos
@@ -88,7 +90,11 @@ leitura, não concede permissão de push.
 - [ ] Conferir que a auditoria npm passa no nível moderado, sem reduzir esse nível.
 
 Os equivalentes locais passaram. A execução remota só valida esta candidata depois
-de ela ser registrada/publicada. Três alertas baixos de deepmerge permanecem
+de ela ser registrada/publicada. O run da candidata `f41ac57` teve web, finance e
+configuration verdes; auth e operations falharam com a combinação antiga de
+dependências. Conferir os cinco jobs novamente após publicar a correção R4.
+O relatório está em [R4_AUTH_DEPENDENCIAS.md](docs/relatorios/R4_AUTH_DEPENDENCIAS.md).
+Três alertas baixos de deepmerge permanecem
 documentados em [002-swagger-dependencies.md](docs/decisoes/002-swagger-dependencies.md).
 
 ## 4. Preparar domínio e ambiente privado

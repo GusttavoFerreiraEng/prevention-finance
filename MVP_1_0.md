@@ -45,8 +45,8 @@ para que esses resultados sejam confirmados também no GitHub.
 | --- | --- | --- |
 | R1 | Concluída no critério do CI: Swagger 5.35.0, minimatch 11.0.8, instalação limpa, 19 testes, build e navegador passaram | Acompanhar os três alertas baixos residuais de deepmerge; não há correção upstream publicada na consulta |
 | R2 | Matriz técnica passou: dez novos cenários, 37 testes totais; hash/ID preservados, normalização, tickets, bloqueio e revogação conferidos | Aceitar o vínculo com Google real e o acesso ao histórico; definir atendimento de usuários antigos sem prova de acesso antes do corte |
-| R3 | Arquivos necessários conferidos, especificação movida ao diretório público, caches/metadados removidos e verificador de release criado | Conciliar/publicar o submódulo e registrar/publicar o monorepo; não foram feitos commits ou pushes |
-| R4 | Equivalentes locais dos jobs web/auth/finance/configuration/operations passaram; referências v7 das actions verificadas | Executar e conferir o workflow na revisão publicada no GitHub |
+| R3 | Candidata f41ac57 e API 7586112 registradas/publicadas pelo responsável; correção R4 preparada localmente | Publicar a correção no submódulo e depois atualizar/publicar o ponteiro do monorepo |
+| R4 | Run da candidata: web/finance/configuration verdes, auth/operations falharam após a integração das dependências; correção revalidada com 37/37, build sem warnings, auditoria e restauração aprovados | Conferir os cinco jobs na nova revisão após publicar a correção; ver relatório R4 |
 | R5 | Composição e scripts de produção validados, sem publicar serviços | Domínio, servidor, segredos privados, consentimento/callback e HTTPS reais |
 | R6 | Backup/restauração e permissões ensaiados em bancos descartáveis | Instalar agenda, cópia externa, alertas e definir RPO/RTO no destino |
 | R7 | Imagem standalone construída e executada sem root; testes de navegador com CSP, integração financeira, acessibilidade e Swagger 404 passaram | Aceite no domínio/aparelho físico e deploy manual; versão final/tag somente após os critérios |
@@ -65,8 +65,12 @@ recusa corretamente a revisão enquanto houver alterações sem registro.
   antigos para esse modo ainda precisam de aceite antes do corte.
 - Existem alterações locais e arquivos novos ainda fora do commit atual. A Auth API
   é um submódulo separado; a revisão final precisa ser recuperável nos dois repositórios.
-- A consulta de status do commit local no GitHub não retornou statuses. Isso não
-  comprova ausência de runs do Actions; a execução verde da revisão final segue a confirmar.
+- O [run 43687013428](https://github.com/GusttavoFerreiraEng/prevention-finance/actions/runs/43687013428)
+  da candidata f41ac57 falhou em auth e operations: o submódulo integrado tinha
+  Pomelo 9 com EF 10 e referências duplicadas ao driver. A correção local usa
+  Microting 10.0.14, EF 10.0.15 e MySqlConnector 2.6.2. Restore/build, 37 testes e
+  ensaio operacional passaram novamente; o novo CI remoto depende da publicação.
+  [Relatório R4 e inventário NuGet](docs/relatorios/R4_AUTH_DEPENDENCIAS.md).
 - A auditoria npm inicial apontava cinco alertas e bloqueava o job web. Após R1,
   **não há alertas moderados, altos ou críticos**; restam três baixos relacionados
   a deepmerge. `npm audit --audit-level=moderate` passou, sem reduzir o nível do CI.
@@ -90,7 +94,7 @@ preparado no repositório; **responsável** envolve suas contas, escolhas ou amb
 | --- | --- | --- | --- | --- |
 | R1 | P0 | Critério local concluído; acompanhar os três alertas baixos residuais | Técnico | Instalação limpa, TypeScript, testes, build e auditoria no nível exigido pelo CI passaram |
 | R2 | P0 | Aceitar vínculo/histórico no Google real e resolver o acesso dos usuários antigos antes do corte | Responsável; matriz técnica passou | Casos controlados passaram; aceite real abaixo registrado e nenhum problema de perda/duplicação de identidade aberto |
-| R3 | P0 | Registrar/publicar arquivos e ponteiro do submódulo após revisar a divergência | Responsável; preparação técnica concluída | Checkout limpo recupera todos os arquivos necessários e o commit da Auth API; a revisão corresponde à testada |
+| R3 | P0 | Registrar/publicar a correção R4 e o novo ponteiro do submódulo | Responsável; preparação técnica concluída | Checkout limpo recupera todos os arquivos necessários e o commit da Auth API; a revisão corresponde à testada |
 | R4 | P0 | Obter CI verde para a revisão final nos jobs web, auth, finance, configuration e operations | Técnico + responsável pelas permissões do GitHub | Todos os jobs passam no GitHub, incluindo acesso ao submódulo quando privado |
 | R5 | P0 | Preparar servidor, domínio, HTTPS, segredos privados e cliente Google do domínio final | Responsável; guias já disponíveis | Preflight passa; origem/callback corretos; apenas portas públicas planejadas; acesso no domínio HTTPS funciona |
 | R6 | P0 | Ativar backup, cópia externa, restauração verificada e acompanhamento da operação | Responsável; scripts já disponíveis | Backup agendado e recente, cópia externa conferida, restauração testada, responsáveis e alertas definidos |
@@ -175,6 +179,7 @@ continuam fora. SMTP e 2FA próprio permanecem fora por decisão do responsável
 - [DEPLOY.md](DEPLOY.md): preparação e publicação manual.
 - [SUAS_ETAPAS.md](SUAS_ETAPAS.md): ações nas suas contas e no servidor.
 - [OPS.md](OPS.md): backup, restauração, saúde, logs e retorno de versão.
+- [R4_AUTH_DEPENDENCIAS.md](docs/relatorios/R4_AUTH_DEPENDENCIAS.md): correção de compatibilidade NuGet, resultados e publicação ordenada.
 
 O documento histórico [ARQUITETURA.md](ARQUITETURA.md) não deve ser usado para
 reabrir pendências já resolvidas. Este mapeamento registra a revisão local atual;

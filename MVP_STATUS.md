@@ -7,8 +7,10 @@ atual da versão 1.0 está em [MVP_1_0.md](MVP_1_0.md), com prioridades, respons
 e critérios de aceite. Google está habilitado no ambiente local e o responsável
 já informou sucesso no login real. O bloqueio moderado das dependências foi resolvido;
 19 testes web, 37 testes C#/MySQL, testes Go/PostgreSQL, auditorias e ensaio operacional
-passaram. Restam o aceite do vínculo real, registro/publicação dos repositórios, CI
-remoto e confirmação do ambiente final. Três avisos baixos de deepmerge permanecem
+passaram. A candidata foi registrada/publicada pelo responsável; após a integração,
+o CI identificou a regressão de dependências descrita no relatório R4 abaixo.
+A correção passou localmente; restam sua publicação, CI remoto, aceite do vínculo
+real e confirmação do ambiente final. Três avisos baixos de deepmerge permanecem
 documentados. A imagem standalone passou no navegador com CSP de produção,
 integração financeira, acessibilidade e Swagger 404. Deploy continua manual pelo
 responsável. Esta preparação não criou commits, pushes ou publicação.
@@ -234,12 +236,31 @@ posterior de R1 eliminou os moderados; o resultado atual está descrito abaixo.
 - R4/R6: testes Go/PostgreSQL, auditorias Go/NuGet, configuração e scripts passaram;
   o ensaio confirmou usuários sem DDL, GoogleOnly sem SMTP e restauração de
   identidade, ID e saldo de R$ 124,45 em bancos descartáveis.
-- A Auth API foi confirmada como pública para leitura do CI; os testes novos ainda
-  precisam ser registrados/publicados e o ponteiro do monorepo atualizado.
+- A Auth API foi confirmada como pública para leitura do CI. A candidata foi
+  publicada pelo responsável depois desta preparação; a revalidação R4 está abaixo.
 
 A execução está em [MVP_1_0.md](MVP_1_0.md). Os passos manuais atualizados ficam em
-[SUAS_ETAPAS.md](SUAS_ETAPAS.md), incluindo a conferência da divergência local do
-submódulo antes do push. O changelog é de candidata, sem tag final nem deploy.
+[SUAS_ETAPAS.md](SUAS_ETAPAS.md), incluindo a publicação ordenada da correção do
+submódulo antes do monorepo. O changelog é de candidata, sem tag final nem deploy.
+
+## Revalidação R4 após integração — 15/11/2026
+
+O run 43687013428 de f41ac57 confirmou web, finance e configuration aprovados;
+auth teve 12 testes aprovados/25 falhas e operations terminou em 139. A integração
+trouxe Pomelo 9 para EF Core 10 e duplicou MySqlConnector. A tentativa local de
+Pomelo 10.0.14 também foi reproduzida com NU1102, pois esse pacote não está publicado.
+
+A configuração final usa Microting.EntityFrameworkCore.MySql 10.0.14, EF Core
+10.0.15, health check 10.0.15 e uma referência MySqlConnector 2.6.2. NU1504/NU1608
+agora são tratados como erros; quatro asserções xUnit foram ajustadas sem mudar
+as verificações de cookies. Restore estrito, build com zero warnings/erros, 37/37
+testes e auditoria de pacotes diretos/transitivos passaram. O ensaio operacional
+também passou, preservando identidade, ID e saldo na restauração descartável.
+
+Os cinco jobs foram revisados, sem alteração do workflow. A correção ainda requer
+novo commit/push da API e depois do ponteiro no monorepo para obter novo CI remoto.
+O agente não fez commit, push, merge ou deploy. Evidências, inventário e comandos:
+[R4_AUTH_DEPENDENCIAS.md](docs/relatorios/R4_AUTH_DEPENDENCIAS.md).
 
 ## O que fica fora do MVP
 
