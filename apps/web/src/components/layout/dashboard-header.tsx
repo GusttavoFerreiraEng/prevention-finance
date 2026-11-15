@@ -14,12 +14,18 @@ import {
   Settings2,
 } from "lucide-react";
 import { periodError, type Filters } from "@/lib/finance";
+import {
+  welcome,
+  firstName,
+  type ProfileIdentity,
+} from "@/lib/profile-identity";
+import { DateField } from "@/components/ui/date-field";
 
 type Props = {
   title: string;
   description: string;
   overview?: boolean;
-  profile: { email: string } | null;
+  profile: ProfileIdentity | null;
   onMenu: () => void;
   headingRef?: Ref<HTMLHeadingElement>;
   refresh: () => void;
@@ -47,7 +53,9 @@ export function DashboardHeader({
   busy,
   logout,
 }: Props) {
-  const initials = profile?.email.slice(0, 2).toUpperCase();
+  const initials = (
+    firstName(profile)?.slice(0, 2) ?? profile?.email.slice(0, 2)
+  )?.toLocaleUpperCase("pt-BR");
   const [dateError, setDateError] = useState("");
   const errorId = useId();
   const endField = useRef<HTMLInputElement>(null);
@@ -64,7 +72,7 @@ export function DashboardHeader({
         </button>
         <div>
           <h1 ref={headingRef} tabIndex={-1}>
-            {overview ? "Bem-vindo de volta." : title}
+            {overview ? welcome(profile) : title}
           </h1>
           <p>{description}</p>
         </div>
@@ -83,6 +91,10 @@ export function DashboardHeader({
           <HeaderPopover
             variant="period"
             label="Escolher período"
+            onOpen={() => {
+              setDateError("");
+              setDraft({ ...draft, from: period.from, to: period.to });
+            }}
             trigger={
               <>
                 <CalendarDays size={15} />
@@ -94,63 +106,72 @@ export function DashboardHeader({
               </>
             }
           >
-            {(close) => (
-              <AppForm
-                onSubmit={(event) => {
-                  const invalid = periodError(draft.from, draft.to);
-                  setDateError(invalid);
-                  if (invalid) {
-                    endField.current?.focus();
-                    return;
-                  }
-                  if (apply(event)) close();
-                }}
-                className="period-form"
-              >
-                <h2>Escolha o período</h2>
-                <label>
-                  De
-                  <input
-                    type="date"
-                    className="field"
+            {(close, open) =>
+              open && (
+                <AppForm
+                  onSubmit={(event) => {
+                    const invalid = periodError(draft.from, draft.to);
+                    setDateError(invalid);
+                    if (invalid) {
+                      endField.current?.focus();
+                      return;
+                    }
+                    if (apply(event)) close();
+                  }}
+                  className="period-form"
+                >
+                  <h2>Escolha o período</h2>
+                  <DateField
+                    label="De"
                     required
-                    min="1900-01-01"
-                    max="9999-12-31"
                     value={draft.from}
-                    onChange={(event) => {
+                    range={draft}
+                    onChange={(value) => {
                       setDateError("");
-                      setDraft({ ...draft, from: event.target.value });
+                      setDraft({ ...draft, from: value });
                     }}
                   />
-                </label>
-                <label>
-                  Até
-                  <input
-                    ref={endField}
-                    type="date"
-                    className="field"
+                  <DateField
+                    label="Até"
+                    inputRef={endField}
                     required
-                    min="1900-01-01"
-                    max="9999-12-31"
                     value={draft.to}
-                    aria-invalid={!!dateError}
-                    aria-describedby={dateError ? errorId : undefined}
-                    onChange={(event) => {
+                    range={draft}
+                    invalid={!!dateError}
+                    describedBy={dateError ? errorId : undefined}
+                    onChange={(value) => {
                       setDateError("");
-                      setDraft({ ...draft, to: event.target.value });
+                      setDraft({ ...draft, to: value });
                     }}
                   />
-                </label>
-                {dateError && (
-                  <p id={errorId} role="alert" className="field-error">
-                    {dateError}
-                  </p>
-                )}
-                <button className="btn" disabled={busy || loading}>
-                  Aplicar período
-                </button>
-              </AppForm>
-            )}
+                  {dateError && (
+                    <p id={errorId} role="alert" className="field-error">
+                      {dateError}
+                    </p>
+                  )}
+                  <div className="period-form-actions">
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => {
+                        setDraft({
+                          ...draft,
+                          from: period.from,
+                          to: period.to,
+                        });
+                        setDateError("");
+                        close();
+                      }}
+                    >
+                      Cancelar
+                    </button>
+                    <button className="btn" disabled={busy || loading}>
+                      Aplicar período
+                    </button>
+                  </div>
+                </AppForm>
+              )
+            }
           </HeaderPopover>
         )}
         <HeaderPopover

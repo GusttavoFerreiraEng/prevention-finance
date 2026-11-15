@@ -1,0 +1,176 @@
+.date-field {
+  min-width: 0;
+}
+.period-form-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  margin-top: 2px;
+}
+.date-field > label {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.date-field-control {
+  position: relative;
+  margin-top: 6px;
+  min-width: 0;
+}
+.date-field-control > .field {
+  margin-top: 0;
+  padding-right: 46px;
+  font-variant-numeric: tabular-nums;
+}
+.date-field-control > .date-picker {
+  position: absolute;
+  inset: 0 3px 0 auto;
+  display: flex;
+  align-items: center;
+}
+.date-trigger {
+  width: 40px;
+  height: 40px;
+  border-radius: 7px;
+  color: var(--text-muted);
+  background: transparent;
+}
+.date-trigger:hover {
+  color: var(--primary-light);
+  background: var(--surface-elevated);
+}
+.header-popover.calendar-popover {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.calendar-popover .pf-calendar {
+  --rdp-accent-color: var(--primary-light);
+  --rdp-accent-background-color: color-mix(
+    in srgb,
+    var(--primary) 22%,
+    var(--surface)
+  );
+  --rdp-today-color: var(--primary-light);
+  --rdp-day-height: 41px;
+  --rdp-day-width: 41px;
+  --rdp-day_button-height: 38px;
+  --rdp-day_button-width: 38px;
+  --rdp-day_button-border-radius: 8px;
+  --rdp-selected-border: 1px solid var(--primary-light);
+  --rdp-nav_button-height: 38px;
+  --rdp-nav_button-width: 38px;
+  --rdp-nav-height: 44px;
+  margin: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.calendar-popover .rdp-month {
+  width: 100%;
+}
+.calendar-popover .rdp-months {
+  width: 100%;
+  max-width: none;
+}
+.calendar-popover .rdp-month_grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.calendar-popover .rdp-month_caption {
+  height: 44px;
+  margin-bottom: 6px;
+}
+.calendar-popover .rdp-caption_label {
+  font-weight: 600;
+  text-transform: capitalize;
+  font-size: 14px;
+}
+.calendar-popover .rdp-weekday {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  padding-block: 8px;
+}
+.calendar-popover .rdp-day {
+  width: auto;
+  height: 41px;
+}
+.calendar-popover .rdp-day_button {
+  width: 100%;
+  max-width: 40px;
+  margin: auto;
+  color: inherit;
+  font: inherit;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.calendar-popover .rdp-day_button:hover {
+  background: var(--surface-elevated);
+}
+.calendar-popover .rdp-selected .rdp-day_button {
+  background: var(--primary);
+  color: var(--text-primary);
+}
+.calendar-popover .rdp-today:not(.rdp-selected) .rdp-day_button {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.calendar-popover .is-range-middle {
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.calendar-popover .is-range-start,
+.calendar-popover .is-range-end {
+  color: var(--primary-light);
+  background: color-mix(in srgb, var(--primary) 24%, transparent);
+}
+.calendar-popover .rdp-button_previous,
+.calendar-popover .rdp-button_next {
+  border-radius: 8px;
+  color: var(--primary-light);
+}
+.calendar-popover .rdp-button_previous:hover,
+.calendar-popover .rdp-button_next:hover {
+  background: var(--surface-elevated);
+}
+.calendar-popover .rdp-chevron {
+  fill: currentColor;
+  width: 17px;
+  height: 17px;
+}
+.calendar-popover .rdp-day_button:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: -2px;
+}
+.calendar-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+.calendar-footer button {
+  min-height: 36px;
+  padding-inline: 10px;
+}
+.calendar-loading {
+  min-height: 350px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+@media (max-width: 370px) {
+  .header-popover.calendar-popover {
+    padding: 10px;
+  }
+  .calendar-popover .pf-calendar {
+    --rdp-day-height: 37px;
+    --rdp-day_button-height: 35px;
+  }
+  .calendar-popover .rdp-day {
+    height: 37px;
+  }
+}

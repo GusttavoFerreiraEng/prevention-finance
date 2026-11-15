@@ -1,96 +1,149 @@
-# O que depende de você para publicar a versão 0.1
+# O que depende de você para publicar a versão 1.0
 
-O código, os testes e os commits locais estão preparados. O envio ao GitHub foi
-autorizado, mas depende da permissão descrita na etapa 3. A configuração das suas
-contas externas e a publicação do aplicativo ficam com você. O estado técnico está
-em [MVP_STATUS.md](MVP_STATUS.md). Não envie segredos pelo chat.
+Revisão de 15/11/2026. Dependências/CI local, matriz de acesso e restauração passaram
+na validação técnica. A revisão ainda contém alterações não publicadas. O fechamento
+está em [MVP_1_0.md](MVP_1_0.md), e o histórico em [MVP_STATUS.md](MVP_STATUS.md).
+Esta preparação não criou commits, pushes ou deploy. Credenciais permanecem privadas.
 
-## 1. Criar/configurar o cliente Google
+## 1. Homologar o acesso com Google real
 
-- [ ] Escolher o domínio HTTPS que será usado pelo aplicativo.
-- [ ] No [Google Cloud](https://console.cloud.google.com/apis/credentials), configurar
-  consentimento e um cliente OAuth do tipo **Web application**.
-- [ ] Cadastrar o retorno exato `https://SEU-DOMINIO/api/v1/auth/google/callback`.
-- [ ] Para testar localmente, cadastrar também o retorno localhost ou Codespaces
-  descrito em [DEPLOY.md](DEPLOY.md). Usar a mesma origem em PUBLIC_BASE_URL.
-- [ ] Configurar Client ID e Client secret somente no arquivo privado do ambiente.
-- [ ] Incluir usuários de teste enquanto o aplicativo Google estiver em teste;
-  concluir a publicação do consentimento quando liberar para usuários.
+Google já está habilitado localmente; você informou sucesso no login, criação de
+conta/lançamento e novo acesso. Registrar o aceite da candidata e repeti-lo no domínio final.
 
-No ambiente local, GOOGLE_ENABLED=true habilita o botão depois da configuração.
-Mantenha Hybrid durante a validação. Após validar os acessos, GoogleOnly encerra
-os fluxos locais; produção já está configurada para esse modo. Não configurar
-SMTP nem 2FA próprio.
+- [ ] **Google A de teste:** clicar em Entrar com Google, escolher A e conferir o
+  dashboard. Criar conta financeira e lançamento de teste, anotar saldo, sair e
+  entrar novamente: conta, histórico e saldo devem permanecer.
+- [ ] **Local B de teste:** usar uma conta local já confirmada, com senha conhecida,
+  cujo e-mail corresponda a outra conta Google B de teste. Anotar suas contas,
+  movimentações e saldos antes do vínculo.
+- [ ] Sair, clicar em Entrar com Google e escolher Google B. Na tela de vínculo,
+  senha incorreta deve ser recusada; a correta deve abrir o mesmo histórico, com
+  os saldos anteriores. Não criar outro cadastro para contornar o vínculo.
+- [ ] Sair e entrar novamente por Google B: deve abrir a mesma conta. Em Hybrid,
+  a senha local anterior também deve continuar funcionando.
+- [ ] Cancelar uma tentativa no Google e conferir o retorno controlado ao login.
+- [ ] Resolver o acesso dos usuários antigos sem senha lembrada nem sessão válida
+  antes de encerrar Hybrid.
 
-## 2. Validar seus acessos reais
+Usar A e B distintos evita confundir conta criada só pelo Google com conta local
+vinculada. Conta criada só pelo Google não possui senha local. Em GoogleOnly, o
+login local fica encerrado por decisão do produto. Não configurar SMTP/2FA próprio,
+não compartilhar senhas/tokens/cookies e não unir registros por e-mail no banco.
+Os testes automatizados usam dados descartáveis e provedor controlado; o aceite
+acima depende do cliente Google real e da conferência do histórico.
 
-- [ ] Entrar com uma conta Google nova e conferir dashboard vazio, criação de conta
-  e lançamento, saída e novo acesso.
-- [ ] Usar o mesmo e-mail de uma conta local existente, concluir a vinculação com a
-  senha anterior e confirmar que contas e histórico continuam disponíveis.
-- [ ] Conferir cancelamento do Google, senha de vinculação incorreta e novo acesso
-  depois de sair. Não unir contas no banco manualmente só por e-mail igual.
-- [ ] Resolver a recuperação de usuários antigos sem senha lembrada nem sessão
-  válida antes de encerrar o modo Hybrid.
+## 2. Registrar e publicar os dois repositórios
 
-Essas ações precisam do cliente Google real e não podem ser comprovadas apenas
-pelos testes com provedor controlado.
+A Auth API foi confirmada como **pública** nesta revisão: não é necessário criar
+SUBMODULES_TOKEN para leitura pelo CI. Publicar ainda exige sua permissão de escrita.
+Se a visibilidade mudar, rever o acesso.
 
-## 3. Salvar e publicar os dois repositórios
-
-- [x] Preparar commits no [submódulo de autenticação](services/auth-api) e no repositório principal.
-- [ ] Publicar primeiro o commit da Auth API e depois o ponteiro dele no monorepo.
-- [ ] Se o submódulo for privado, criar SUBMODULES_TOKEN no GitHub Actions com leitura
-  dos repositórios necessários. Se for público, não criar um token sem necessidade.
-- [ ] Conferir todos os jobs do workflow MVP checks no GitHub.
-
-Os commits foram criados após autorização explícita. O push da branch
-`feat/prevention-finance-mvp` para `GusttavoFerreiraEng/ApiAutenticacao` foi tentado
-em 13/11/2026, mas o GitHub recusou a credencial atual com HTTP 403. Nada foi enviado
-ao repositório principal, para não publicar uma referência inacessível do submódulo.
-
-Para liberar o envio neste Codespace existente:
-
-1. Criar um token restrito ao repositório ApiAutenticacao, com **Contents: Read and write**.
-2. Adicionar como secret **GH_TOKEN** do Codespaces, disponível somente para este
-   projeto, e recarregar quando o GitHub solicitar. O token não deve entrar em arquivo versionado.
-3. Autenticar o Git da API com essa credencial. A simples existência de GH_TOKEN
-   não substitui o helper que usa GITHUB_TOKEN; usar a credencial somente nesse
-   repositório, preservando o acesso do projeto principal.
-4. Publicar a API primeiro e depois a main do projeto, mantendo os hashes já testados:
+As referências locais do submódulo mostraram um commit à frente e um atrás de seu
+upstream. Atualizar as referências e conferir a divergência antes de publicar:
 
 ```sh
-git -C services/auth-api push -u origin feat/prevention-finance-mvp
-git push origin main
+git -C services/auth-api fetch origin
+git -C services/auth-api log --oneline --left-right HEAD...@{upstream}
+git -C services/auth-api status --short
 ```
 
-Esses comandos também podem ser executados em uma máquina já autenticada com acesso
-aos dois repositórios. O procedimento de token para Codespaces existentes segue a
-[documentação oficial do GitHub](https://docs.github.com/en/codespaces/troubleshooting/troubleshooting-authentication-to-a-repository#authenticating-to-repositories-that-you-didnt-create-the-codespace-from).
-Alterar permissões no devcontainer não atualiza o token deste Codespace, mesmo
-após rebuild; essa configuração só se aplica a Codespaces novos.
+Conciliar a divergência preservando as mudanças locais. Não usar force push para
+contornar o problema. Depois de revisar, registrar primeiro os testes da API:
 
-## 4. Preparar o servidor e publicar manualmente
+```sh
+git -C services/auth-api add ApiAutenticacao.Tests/GoogleIntegrationTests.cs ApiAutenticacao.Tests/AccessCompatibilityTests.cs
+git -C services/auth-api diff --cached --check
+git -C services/auth-api diff --cached --stat
+git -C services/auth-api commit -m "test: cover local and Google access compatibility"
+git -C services/auth-api push origin HEAD
+```
 
-- [ ] Preparar Docker/Compose, DNS e portas 80/443 no servidor escolhido.
-- [ ] Gerar .env.production com `bash ops/generate-production-env.sh` e preencher
-  domínio e Google. Guardar o arquivo e as chaves privados, fora do Git.
-- [ ] Executar preflight e build, seguindo [DEPLOY.md](DEPLOY.md).
-- [ ] Se transportar dados existentes, fazer e ensaiar backup dos **dois bancos**,
-  restaurar em manutenção e conferir IDs e saldos. Produção tem volumes próprios.
-- [ ] Executar os comandos de publicação manual do guia.
-- [ ] Conferir certificado HTTPS, saúde, login real, isolamento dos dados e logout.
+No monorepo, conferir também sua atualização em relação ao remoto, revisar e incluir
+os arquivos novos, as remoções de caches/metadados e o ponteiro atualizado da API:
 
-Não reutilizar o volume MySQL 8.0 diretamente em uma imagem nova por tentativa.
-O destino de produção usa MySQL 8.4 LTS; transporte lógico por backup/restauração
-permite testar antes sem alterar o volume local.
+```sh
+bash ops/check-release-tree.sh --worktree
+git status --short
+git diff --stat
+git add .gitignore DEPLOY.md DESIGN.md MVP_STATUS.md MVP_1_0.md OPS.md SUAS_ETAPAS.md UX-CONTRACT.md CHANGELOG.md premium-ui.json apps/web services/auth-api services/finance-api compose.swagger.yaml docs ops
+git diff --cached --check
+git diff --cached --stat
+git commit -m "feat: prepare Prevention Finance 1.0 candidate"
+bash ops/check-release-tree.sh --require-clean
+git push origin HEAD
+```
 
-## 5. Manter a operação
+Se houver proteção de branch, seguir o fluxo de branch/PR do repositório. Os comandos
+de commit/push acima são ações manuais; não foram executados pelo agente.
 
-- [ ] Instalar a agenda de backup, considerando a curta janela de manutenção.
-- [ ] Configurar uma cópia criptografada fora do servidor e retenção adequada.
-- [ ] Agendar ensaios de restauração e alertas para backup atrasado/saúde indisponível.
-- [ ] Guardar a referência das imagens, commits e backup de cada release.
+Uma tentativa histórica de push do submódulo em 13/11 recebeu HTTP 403. Se ainda
+ocorrer, usar uma sessão Git com escrita nos dois repositórios; publicidade permite
+leitura, não concede permissão de push.
 
-Comandos, retenção protegida, recuperação e retorno de versão estão em [OPS.md](OPS.md).
-Nenhuma agenda, serviço externo de monitoramento ou publicação foi instalado por esta entrega.
+## 3. Conferir o CI da revisão publicada
+
+- [ ] Os cinco jobs esperados são web, auth, finance, configuration e operations.
+- [ ] Todos precisam estar verdes para o SHA que será publicado.
+- [ ] Confirmar que o checkout recuperou o novo commit do submódulo.
+- [ ] Conferir que a auditoria npm passa no nível moderado, sem reduzir esse nível.
+
+Os equivalentes locais passaram. A execução remota só valida esta candidata depois
+de ela ser registrada/publicada. Três alertas baixos de deepmerge permanecem
+documentados em [002-swagger-dependencies.md](docs/decisoes/002-swagger-dependencies.md).
+
+## 4. Preparar domínio e ambiente privado
+
+- [ ] Escolher servidor/domínio HTTPS, configurar Docker/Compose, DNS e portas 80/443.
+- [ ] Configurar no Google o callback exato
+  `https://SEU-DOMINIO/api/v1/auth/google/callback`, consentimento e usuários permitidos.
+- [ ] Conferir PUBLIC_BASE_URL igual à origem HTTPS, sem caminho ou barra final.
+- [ ] Se ainda não houver arquivo privado, executar
+  `bash ops/generate-production-env.sh`; preencher domínio e campos Google.
+- [ ] Guardar arquivo e chaves privados, fora do Git; não colocar segredos em NEXT_PUBLIC.
+- [ ] Executar o preflight antes da publicação:
+
+```sh
+bash ops/preflight.sh .env.production
+```
+
+O gerador recusa sobrescrever um arquivo existente. O preflight valida a configuração;
+não publica. Os callbacks locais já configurados não precisam ser refeitos.
+Os passos completos de publicação manual estão em [DEPLOY.md](DEPLOY.md).
+
+## 5. Publicar e conferir o destino
+
+- [ ] Após os aceites de acesso/CI, seguir migrações e publicação de [DEPLOY.md](DEPLOY.md).
+- [ ] Se transportar dados, ensaiar backup/restauração dos dois bancos, conferir IDs
+  e saldos e fazer a migração em manutenção. Produção tem volumes próprios.
+- [ ] Conferir HTTPS, saúde, login real, renovação/logout e isolamento por usuário.
+- [ ] Testar o fluxo financeiro e a interface em aparelho físico com teclado virtual
+  e em notebook, conforme R7 de [MVP_1_0.md](MVP_1_0.md).
+
+O MySQL de produção usa 8.4 LTS. Não reutilizar diretamente o volume local 8.0 com
+outra imagem; usar o transporte lógico ensaiado. A emulação de telas já exercitada
+não substitui o aceite no aparelho físico.
+
+## 6. Ativar a operação
+
+- [ ] Instalar a agenda de backup na janela de manutenção escolhida.
+- [ ] Configurar cópia criptografada fora do servidor e retenção adequada.
+- [ ] Verificar um backup recente e ensaiar a restauração no destino.
+- [ ] Configurar alertas de backup atrasado/saúde e responsável por incidentes.
+- [ ] Definir perda de dados tolerável (RPO) e prazo pretendido de recuperação (RTO).
+- [ ] Guardar commits, imagens e backup de cada release.
+
+O ensaio descartável passou; agenda, armazenamento externo e monitoramento do
+destino não foram instalados. Procedimentos e limites estão em [OPS.md](OPS.md).
+
+## 7. Aceitar e identificar a versão final
+
+- [ ] Registrar revisão do monorepo/Auth API, ambiente, data e resultado de cada aceite.
+- [ ] Só então fechar versão/changelog e criar/publicar a tag `1.0.0`.
+
+| Aceite | Revisão/ambiente | Resultado/data |
+| --- | --- | --- |
+| Google A e vínculo B | A preencher pelo responsável | Pendente |
+| Cinco jobs do CI | SHA publicado | Pendente |
+| HTTPS e fluxo financeiro | Domínio final | Pendente |
+| Backup externo e restauração | Ambiente final | Pendente |
+| Aparelho físico/notebook | Dispositivos usados | Pendente |

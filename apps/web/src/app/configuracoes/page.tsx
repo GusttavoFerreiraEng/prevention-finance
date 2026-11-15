@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   Check,
   ChevronRight,
-  CircleAlert,
   KeyRound,
   Laptop,
   Mail,
@@ -19,6 +18,7 @@ import { AppForm } from "@/components/ui/app-form";
 import { PasswordField } from "@/components/auth/password-field";
 import { Skeleton } from "@/components/ui/glow-card";
 import { useConfirmation } from "@/components/ui/confirmation";
+import { FeedbackToast } from "@/components/ui/toast";
 import { DashboardHeader } from "@/components/layout/dashboard-header";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
 import { type Section } from "@/components/layout/sidebar";
@@ -52,8 +52,7 @@ export default function SettingsPage() {
     newField = useRef<HTMLInputElement>(null),
     confirmationField = useRef<HTMLInputElement>(null);
   const request = useRef<AbortController | null>(null),
-    mutation = useRef(false),
-    errorBox = useRef<HTMLDivElement>(null);
+    mutation = useRef(false);
   const dirty = !!(current || password || confirmation);
 
   const handleError = useCallback(
@@ -194,7 +193,6 @@ export default function SettingsPage() {
       setMessage("Senha alterada. Entre novamente com sua nova senha.");
     } catch (value) {
       handleError(value);
-      requestAnimationFrame(() => errorBox.current?.focus());
     } finally {
       mutation.current = false;
       setBusy(false);
@@ -271,26 +269,21 @@ export default function SettingsPage() {
         </button>
       </div>
       <div className="settings-content" aria-busy={loading}>
-        {error && (
-          <div
-            ref={errorBox}
-            tabIndex={-1}
-            role="alert"
-            className="notice notice-error"
-          >
-            <CircleAlert size={17} />
-            <span>{error}</span>
-            {!profile && (
-              <button
-                type="button"
-                className="text-button"
-                disabled={loading}
-                onClick={() => void load()}
-              >
-                Tentar novamente
-              </button>
-            )}
-          </div>
+        <FeedbackToast message={error} />
+        <FeedbackToast message={message} tone="success" />
+        {!loading && !profile && error && (
+          <section className="panel empty-state">
+            <h2>Configurações indisponíveis</h2>
+            <p>Atualize seus dados para tentar novamente.</p>
+            <button
+              type="button"
+              className="text-button"
+              disabled={loading}
+              onClick={() => void load()}
+            >
+              Tentar novamente
+            </button>
+          </section>
         )}
         {loading && !profile ? (
           <div className="settings-grid">
@@ -326,7 +319,7 @@ export default function SettingsPage() {
                     <span className="settings-icon">
                       <Check size={22} />
                     </span>
-                    <p role="status">{message}</p>
+                    <p>{message}</p>
                     <Link href="/" className="btn">
                       Entrar novamente
                       <ArrowUpRight size={15} />

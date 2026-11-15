@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { ToastProvider } from "@/components/ui/toast";
 import "@fontsource-variable/manrope";
 import "./globals.css";
+import "./auth.css";
+import "./calendar.css";
+import "./toast.css";
 
 export const metadata: Metadata = {
   title: "Prevention Finance",
@@ -16,7 +20,9 @@ export default async function RootLayout({
   await headers(); // Nonce CSP é gerado por requisição; não reutilizar HTML estático.
   return (
     <html lang="pt-BR" data-scroll-behavior="smooth">
-      <body>{children}</body>
+      <body>
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }

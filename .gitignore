@@ -6,6 +6,8 @@ node_modules/
 *.exe
 *.log
 .DS_Store
+*.tsbuildinfo
+*:Zone.Identifier
 .local-backups/
 .env.production
 .env.production.*

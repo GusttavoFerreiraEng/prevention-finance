@@ -1,0 +1,68 @@
+
+openapi: 3.0.3
+
+info:
+  title: Prevention Finance API
+  version: 0.1.0
+  description: API financeira desenvolvida em Go.
+
+servers:
+  - url: /api/finance
+    description: Proxy autenticado do Prevention Finance
+
+tags:
+  - name: Contas
+  - name: Categorias
+  - name: Transações
+  - name: Dashboard
+
+paths:
+  /accounts:
+    get:
+      tags: [Contas]
+      summary: Listar contas financeiras
+      responses:
+        "200":
+          description: Contas retornadas com sucesso
+        "401":
+          description: Não autenticado
+
+  /categories:
+    get:
+      tags: [Categorias]
+      summary: Listar categorias financeiras
+      responses:
+        "200":
+          description: Categorias retornadas com sucesso
+        "401":
+          description: Não autenticado
+
+  /transactions:
+    get:
+      tags: [Transações]
+      summary: Consultar histórico financeiro
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Histórico retornado com sucesso
+        "401":
+          description: Não autenticado
+
+  /dashboard/summary:
+    get:
+      tags: [Dashboard]
+      summary: Consultar resumo financeiro
+      responses:
+        "200":
+          description: Indicadores financeiros retornados
+        "401":
+          description: Não autenticado

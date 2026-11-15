@@ -87,7 +87,7 @@ const base=process.env.E2E_BASE_URL||'http://localhost:3000';
     await page.getByRole('button',{name:'Visão geral',exact:true}).click();
     await page.getByRole('button',{name:'Escolher período',exact:true}).click();
     const period=page.getByRole('dialog',{name:'Escolha o período',exact:true});
-    await period.getByLabel('De',{exact:true}).fill('2026-12-01');await period.getByLabel('Até',{exact:true}).fill('2026-11-01');
+    await period.getByLabel('De',{exact:true}).fill('01/12/2026');await period.getByLabel('Até',{exact:true}).fill('01/11/2026');
     await period.getByRole('button',{name:'Aplicar período',exact:true}).click();
     await period.getByRole('alert').waitFor();
     await page.screenshot({path:'/evidence/period-short.png',fullPage:true});

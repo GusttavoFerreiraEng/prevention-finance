@@ -1,5 +1,5 @@
 "use client";
-import { useRef, type ReactNode, type CSSProperties } from "react";
+import { useEffect, useRef, type ReactNode, type CSSProperties } from "react";
 
 export function GlowCard({
   children,
@@ -11,27 +11,38 @@ export function GlowCard({
   style?: CSSProperties;
 }) {
   const frame = useRef(0);
+  const pointer = useRef({ x: 0, y: 0 });
+  const motion = useRef<MediaQueryList | null>(null);
+  useEffect(() => {
+    motion.current = window.matchMedia("(prefers-reduced-motion: reduce)");
+    return () => cancelAnimationFrame(frame.current);
+  }, []);
   return (
     <section
       className={`glow-card ${className}`}
       style={style}
       onPointerMove={(event) => {
-        if (
-          event.pointerType !== "mouse" ||
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        )
-          return;
-        const element = event.currentTarget,
-          rect = element.getBoundingClientRect();
-        const x = event.clientX - rect.left,
-          y = event.clientY - rect.top;
-        cancelAnimationFrame(frame.current);
+        if (event.pointerType !== "mouse" || motion.current?.matches) return;
+        const element = event.currentTarget;
+        pointer.current = { x: event.clientX, y: event.clientY };
+        if (frame.current) return;
         frame.current = requestAnimationFrame(() => {
-          element.style.setProperty("--glow-x", `${x}px`);
-          element.style.setProperty("--glow-y", `${y}px`);
+          frame.current = 0;
+          const rect = element.getBoundingClientRect();
+          element.style.setProperty(
+            "--glow-x",
+            `${pointer.current.x - rect.left}px`,
+          );
+          element.style.setProperty(
+            "--glow-y",
+            `${pointer.current.y - rect.top}px`,
+          );
         });
       }}
-      onPointerLeave={() => cancelAnimationFrame(frame.current)}
+      onPointerLeave={() => {
+        cancelAnimationFrame(frame.current);
+        frame.current = 0;
+      }}
     >
       {children}
     </section>

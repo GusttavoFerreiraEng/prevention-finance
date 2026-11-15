@@ -1179,6 +1179,36 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .form-panel form > p {
   color: #9c8aa5;
 }
+.form-panel form {
+  display: grid;
+  gap: 16px;
+}
+.form-panel form > * {
+  min-width: 0;
+}
+.form-panel form.space-y-4 > * {
+  margin-block: 0;
+}
+.form-panel .form-help {
+  line-height: 1.7;
+}
+.form-panel .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 4px;
+}
+.form-panel .btn {
+  min-height: 44px;
+}
+.header-title,
+.header-title > div {
+  min-width: 0;
+}
+.header-title h1 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .form-aside {
   padding: 36px;
   background:
@@ -2877,14 +2907,76 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     --summary-font-max: 30px;
   }
 }
-.wallet-grid.has-long-values { grid-template-columns: 1fr; }
-.account-detail-top { flex-wrap: wrap; }
-.account-detail-top > div { min-width: 0; flex: 1 1 130px; overflow-wrap: anywhere; }
-.account-detail-top > strong { max-width: 100%; }
-.movement-row.has-long-amount { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-.movement-row.has-long-amount .movement-copy { grid-column: 2; }
-.movement-row.has-long-amount .movement-value { grid-column: 2; justify-self: end; max-width: 100%; }
-.row-actions { flex-wrap: wrap; }
-.row-actions button { max-width: 100%; text-align: left; }
-.history-panel .movement-copy > strong { white-space: normal; overflow-wrap: anywhere; }
-.history-filters > label { min-width: 0; }
+.wallet-grid.has-long-values {
+  grid-template-columns: 1fr;
+}
+.account-detail-top {
+  flex-wrap: wrap;
+}
+.account-detail-top > div {
+  min-width: 0;
+  flex: 1 1 130px;
+  overflow-wrap: anywhere;
+}
+.account-detail-top > strong {
+  max-width: 100%;
+}
+.movement-row.has-long-amount {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+.movement-row.has-long-amount .movement-copy {
+  grid-column: 2;
+}
+.movement-row.has-long-amount .movement-value {
+  grid-column: 2;
+  justify-self: end;
+  max-width: 100%;
+}
+.row-actions {
+  flex-wrap: wrap;
+}
+.row-actions button {
+  max-width: 100%;
+  text-align: left;
+}
+.history-panel .movement-copy > strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.history-filters > label {
+  min-width: 0;
+}
+
+/* Altura útil de notebook: reduzir decoração antes de exigir rolagem da navegação. */
+@media (min-width: 960px) and (max-height: 820px) {
+  .desktop-sidebar .sidebar-inner {
+    padding-top: 18px;
+    padding-bottom: 14px;
+  }
+  .desktop-sidebar .sidebar-brand {
+    padding-bottom: 20px;
+  }
+  .desktop-sidebar .sidebar-caption {
+    padding-bottom: 8px;
+  }
+  .desktop-sidebar .sidebar-nav {
+    gap: 4px;
+  }
+  .desktop-sidebar .sidebar-bottom {
+    padding-top: 24px;
+  }
+  .desktop-sidebar .sidebar-note {
+    padding-block: 14px;
+    line-height: 1.6;
+  }
+  .desktop-sidebar .sidebar-copyright {
+    padding-top: 12px;
+  }
+}
+@media (min-width: 960px) and (max-height: 740px) {
+  .desktop-sidebar .sidebar-note {
+    display: none;
+  }
+}

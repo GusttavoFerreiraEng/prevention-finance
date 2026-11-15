@@ -1,8 +1,9 @@
 # Contrato de interação — Prevention Finance
 
 Fontes: decisões do responsável, [MVP_STATUS.md](MVP_STATUS.md), contratos das APIs
-em Go/C# e identidade em [DESIGN.md](DESIGN.md). Escopo desta atualização: acesso Google,
-vinculação segura, layout responsivo e configurações; a identidade visual aprovada permanece.
+em Go/C# e identidade em [DESIGN.md](DESIGN.md). Escopo desta atualização: refinamento
+visual dos formulários, calendário e layout responsivo; a identidade visual aprovada
+e os fluxos existentes de autenticação permanecem.
 
 ## Canonical UI Map
 
@@ -10,13 +11,14 @@ vinculação segura, layout responsivo e configurações; a identidade visual ap
 | --- | --- | --- | --- | --- |
 | Form | apps/web/src/components/ui/app-form.tsx e components/auth/password-field.tsx | API C#/Go e contrato abaixo | restrições semânticas; validação específica de login/vinculação | testes OIDC e navegador |
 | Scrollbar | apps/web/src/app/globals.css | DESIGN.md/runtime CSS | normal/forced colors | CSS e viewport |
-| Toast | .notice, alert/status | erros da API | erro/sucesso | browser |
+| Toast | apps/web/src/components/ui/toast.tsx | resultados dos estados existentes | erro/sucesso no canto superior direito | deduplicação, fechar, teclado, pausa e layout estável |
 | Authentication | API C# + proxy Next | autenticação OIDC/session service | Hybrid/GoogleOnly | GoogleIntegrationTests |
 | Select/Listbox | select nativo nos formulários financeiros | APIs Go e geometria do SO | native | seleção em desktop/mobile |
-| Date | input date nativo | datas YYYY-MM-DD da API Go | native | período e lançamento em pt-BR |
+| Date | apps/web/src/components/ui/date-field.tsx e date-calendar.tsx | datas YYYY-MM-DD da API Go | authored com digitação dd/mm/aaaa e calendário React DayPicker | locale pt-BR, intervalo, teclado, touch, fuso e limites de viewport |
 | Confirmation | apps/web/src/components/ui/confirmation.tsx | arquivamento/exclusão lógica da API Go | conta/categoria/lançamento | cancelamento, Escape e foco no navegador |
 | Workspace | apps/web/src/components/layout/workspace-shell.tsx | seção ativa e sessão existente | dashboard/configurações | navegação desktop/mobile e sidebar em tela baixa |
-| Header popover | apps/web/src/components/ui/header-popover.tsx | Popover API nativa e limites do viewport | período/menu do usuário | sobreposição, exclusividade, Escape e retorno de foco |
+| Header popover | apps/web/src/components/ui/header-popover.tsx | Popover API nativa e limites do viewport | período/menu do usuário/calendário aninhado | sobreposição, exclusividade, Escape e retorno de foco |
+| Auth feedback | apps/web/src/components/auth/auth-feedback.tsx encaminha a ToastProvider | resultados dos endpoints existentes | erro/sucesso sem ocupar espaço no formulário | erro recuperável, quebra de texto e live region |
 
 ## Acesso e migração
 
@@ -35,8 +37,11 @@ Não redirecionar automaticamente para Google nem permitir returnUrl arbitrário
 Formulários financeiros, cookies HttpOnly, paginação no servidor e índices de
 propriedade permanecem. Filtros financeiros transitórios ficam em memória por decisão
 do fluxo existente: podem conter descrições pessoais e não são compartilhados na URL.
-Native selects/date atuais são controles de plataforma, com geometria do SO aceita;
-esta sprint não introduz seletores novos.
+Selects continuam nativos, com geometria do SO aceita. Por decisão explícita do
+responsável, o calendário de datas passa a ser authored em período, lançamento e
+transferência, por meio do mesmo DateField. React DayPicker mantém navegação por
+teclado e locale pt-BR; o popover é não modal, limitado ao viewport e fecha com
+Escape ou clique externo. O calendário aninhado fecha antes do período.
 O parâmetro secao seleciona apenas uma seção conhecida ao voltar das configurações;
 não contém dados pessoais. Períodos inválidos, invertidos ou maiores que 732 dias
 são recusados antes da requisição, com mensagem junto ao campo e foco recuperável.
@@ -53,9 +58,21 @@ Limpar descarta os campos e erros locais. Encerrar todas as sessões exige confi
 com foco inicial em cancelar; falhas mantêm a ação disponível para nova tentativa.
 Valores extensos, nomes e ações não podem ultrapassar os cartões. Menu e seletor
 de período abrem acima do conteúdo e permanecem dentro da tela, inclusive em notebook
-baixo e celular. Datas e selects continuam sendo controles nativos do sistema.
+baixo e celular. As datas mantêm strings civis sem conversão de fuso no payload.
+Digitação inválida mostra mensagem do aplicativo; seleção não aplica o filtro até
+Aplicar período. Cancelar restaura as datas comprometidas. Hoje usa o dia local;
+intervalos são inclusivos, ordenados e limitados a 732 dias pela regra existente.
 
 ## Revisão de qualidade
+
+Resultados de ações usam o mesmo ToastProvider em acesso, painel e configurações.
+O viewport fica no canto superior direito, na top layer nativa, sem roubar foco;
+quando há um diálogo modal, permanece dentro dele para continuar interativo.
+Há até três avisos, com deduplicação de texto/tom, fechar e Escape quando focado.
+Sucesso desaparece após seis segundos; o prazo pausa com hover, foco ou aba oculta.
+Erros permanecem até fechar, resolver ou sair da tela. Validação de campos continua
+inline com aria-describedby e foco. Falhas de carregamento e instruções essenciais
+têm estado persistente com recuperação na própria tela, além da notificação.
 
 Confirmações financeiras usam diálogo modal nativo compartilhado, com título,
 consequência, cancelar com foco inicial e retorno de foco. AppForm valida as

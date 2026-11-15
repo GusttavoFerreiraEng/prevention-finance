@@ -160,6 +160,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request, scope string, in
 
 func (s *Server) routes(validator auth.Validator) http.Handler {
 	mux := http.NewServeMux()
+	registerSwagger(mux)
 	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4")
 		fmt.Fprintf(w, "prevention_http_requests_total %d\nprevention_http_errors_total %d\n", requestCount.Load(), errorCount.Load())

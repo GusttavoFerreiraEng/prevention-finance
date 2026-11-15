@@ -7,8 +7,9 @@ A implementação das sete sprints e as verificações locais estão registradas
 O responsável realiza o deploy e configura as contas externas.
 Seu roteiro de execução está em [SUAS_ETAPAS.md](SUAS_ETAPAS.md).
 
-Antes de liberar para usuários, faltam as credenciais e a validação real do Google,
-o domínio HTTPS e a ativação do CI no GitHub. A dependência EF 9 foi substituída
+Antes de liberar para usuários, conferir a homologação de acesso, o cliente Google
+do domínio final, HTTPS e o CI da revisão publicada. O Google local já está habilitado;
+o mapa de fechamento está em [MVP_1_0.md](MVP_1_0.md). A dependência EF 9 foi substituída
 por EF Core 10.0.15 + Microting 10.0.14, mantendo os contratos e as migrações.
 A decisão e as verificações estão em [docs/decisoes/001-ef-core-10-mysql.md](docs/decisoes/001-ef-core-10-mysql.md).
 
@@ -29,7 +30,9 @@ em NEXT_PUBLIC, repositório, URL, captura de tela ou chat.
 Para validar localmente, preencha GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET em .env,
 configure PUBLIC_BASE_URL e GOOGLE_ENABLED=true. AUTHENTICATION_MODE=Hybrid permite
 validar o Google antes de desativar as senhas. Recrie auth-api e web depois da mudança.
-No ambiente atual, Google permanece desabilitado porque essas credenciais não foram fornecidas.
+A checagem de 13/11/2026 confirmou Google e login local habilitados no ambiente atual.
+O responsável já informou sucesso no login Google; validar a vinculação e o domínio
+de produção continua fazendo parte da homologação final.
 
 A conta externa é identificada por `(google, sub)`. O e-mail é verificado pelo OIDC,
 mas **não causa união automática** com uma conta existente. Uma colisão abre
@@ -114,9 +117,17 @@ um submódulo Git: o responsável deve salvar/publicar suas alterações no repo
 do submódulo e depois registrar o ponteiro no repositório principal. Não foi feito
 commit nem push automaticamente.
 
-Se o submódulo for privado, configure SUBMODULES_TOKEN no GitHub com acesso de leitura
-a esse repositório. Sem isso, o checkout pode falhar antes dos testes. O workflow
-foi validado localmente, mas sua execução no GitHub depende dessa publicação.
+Na revisão de 15/11/2026, o repositório da Auth API foi confirmado como público;
+não é necessário SUBMODULES_TOKEN para seu checkout atual. Se passar a ser privado,
+configure esse secret no GitHub com acesso de leitura ao submódulo. Os equivalentes
+locais dos cinco jobs passaram; a execução no GitHub depende da publicação dos
+fontes e do novo commit do submódulo.
+
+Antes de registrar as alterações, `bash ops/check-release-tree.sh --worktree`
+confere arquivos necessários, configurações privadas ignoradas e sintaxe dos
+scripts. Depois de registrar os dois repositórios, executar
+`bash ops/check-release-tree.sh --require-clean`. Nenhum desses comandos publica
+serviços. Conferir também o CI verde para os SHAs que serão publicados.
 
 ```sh
 docker compose -p ci-auth -f compose.test.yaml --profile test run --build --rm auth-tests

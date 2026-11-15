@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { AppForm } from "@/components/ui/app-form";
 import { PasswordField } from "@/components/auth/password-field";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { WalletCards } from "lucide-react";
 import { responseMessage } from "@/lib/api";
+import { AuthCard } from "@/components/auth/auth-card";
+import { AuthFeedback } from "@/components/auth/auth-feedback";
 
 type Mode = "register" | "confirm-email" | "forgot-password" | "reset-password";
 const screens = {
@@ -45,6 +46,10 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [completed, setCompleted] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [confirmationError, setConfirmationError] = useState("");
+  const passwordField = useRef<HTMLInputElement>(null);
+  const confirmationField = useRef<HTMLInputElement>(null);
   const needsPassword = mode === "register" || mode === "reset-password";
 
   async function submit(e: React.FormEvent) {
@@ -52,14 +57,18 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     if (busy) return;
     setError("");
     setMessage("");
+    setPasswordError("");
+    setConfirmationError("");
     if (needsPassword && password !== confirmation) {
-      setError("As senhas precisam ser iguais.");
+      setConfirmationError("As senhas precisam ser iguais.");
+      confirmationField.current?.focus();
       return;
     }
     if (needsPassword && new TextEncoder().encode(password).length > 72) {
-      setError(
+      setPasswordError(
         "A senha deve ter no máximo 72 bytes. Reduza a quantidade de caracteres.",
       );
+      passwordField.current?.focus();
       return;
     }
     setBusy(true);
@@ -141,105 +150,111 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <main className="auth-secondary min-h-screen flex items-center justify-center px-5 py-14">
-      <section className="panel w-full max-w-md space-y-5">
-        <Link href="/" className="flex items-center gap-3 font-bold">
-          <WalletCards className="text-mauve" /> Prevention Finance
-        </Link>
-        <div>
-          <h1 className="text-2xl font-bold">{screen.title}</h1>
-          <p className="subtle mt-2 text-sm">{screen.description}</p>
-        </div>
-        {!completed && (
-          <AppForm onSubmit={submit} className="space-y-4">
+    <AuthCard
+      title={screen.title}
+      description={completed ? message : screen.description}
+    >
+      {!completed && (
+        <AppForm onSubmit={submit} className="auth-form">
+          <label className="block text-sm">
+            E-mail
+            <input
+              className="field mt-2"
+              type="email"
+              autoComplete="email"
+              maxLength={256}
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+          {mode === "confirm-email" && (
             <label className="block text-sm">
-              E-mail
+              Código de confirmação
               <input
                 className="field mt-2"
-                type="email"
-                autoComplete="email"
-                maxLength={256}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
               />
             </label>
-            {mode === "confirm-email" && (
-              <label className="block text-sm">
-                Código de confirmação
-                <input
-                  className="field mt-2"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{6}"
-                  maxLength={6}
-                  required
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                />
-              </label>
-            )}
-            {mode === "reset-password" && (
-              <PasswordField
-                id="reset-token"
-                label="Token recebido por e-mail"
-                autoComplete="off"
-                value={token}
-                onChange={setToken}
-              />
-            )}
-            {needsPassword && (
-              <>
-                <PasswordField
-                  id="new-password"
-                  label={mode === "register" ? "Senha" : "Nova senha"}
-                  autoComplete="new-password"
-                  minLength={8}
-                  value={password}
-                  onChange={setPassword}
-                />
-                <p className="muted small">Use pelo menos 8 caracteres.</p>
-                <PasswordField
-                  id="confirm-password"
-                  label="Confirmar senha"
-                  autoComplete="new-password"
-                  value={confirmation}
-                  onChange={setConfirmation}
-                />
-              </>
-            )}
-            <button disabled={busy} className="btn w-full">
-              {busy ? "Aguarde..." : screen.button}
-            </button>
-            {mode === "confirm-email" && (
-              <button
-                type="button"
-                disabled={busy}
-                className="text-mauve text-sm w-full"
-                onClick={() => void resend()}
-              >
-                Reenviar código
-              </button>
-            )}
-          </AppForm>
-        )}
-        {error && (
-          <p role="alert" className="text-red-300 text-sm">
-            {error}
-          </p>
-        )}
-        {message && (
-          <p role="status" className="text-emerald-300 text-sm">
-            {message}
-          </p>
-        )}
-        <nav className="flex flex-wrap gap-4 text-sm text-mauve">
-          <Link href="/">Voltar para entrar</Link>
-          {mode === "forgot-password" && (
-            <Link href="/redefinir-senha">Já recebi o token</Link>
           )}
-        </nav>
-      </section>
-    </main>
+          {mode === "reset-password" && (
+            <PasswordField
+              id="reset-token"
+              label="Token recebido por e-mail"
+              autoComplete="off"
+              value={token}
+              onChange={setToken}
+            />
+          )}
+          {needsPassword && (
+            <>
+              <PasswordField
+                id="new-password"
+                label={mode === "register" ? "Senha" : "Nova senha"}
+                autoComplete="new-password"
+                minLength={8}
+                value={password}
+                inputRef={passwordField}
+                error={passwordError}
+                onChange={(value) => {
+                  setPassword(value);
+                  setPasswordError("");
+                }}
+              />
+              <p className="muted small auth-password-hint">
+                Use pelo menos 8 caracteres.
+              </p>
+              <PasswordField
+                id="confirm-password"
+                label="Confirmar senha"
+                autoComplete="new-password"
+                value={confirmation}
+                inputRef={confirmationField}
+                error={confirmationError}
+                onChange={(value) => {
+                  setConfirmation(value);
+                  setConfirmationError("");
+                }}
+              />
+            </>
+          )}
+          <AuthFeedback
+            message={error || (!completed ? message : "")}
+            tone={error ? "error" : "success"}
+          />
+          <button disabled={busy} className="btn w-full" aria-busy={busy}>
+            {busy ? "Aguarde..." : screen.button}
+          </button>
+          {mode === "confirm-email" && (
+            <button
+              type="button"
+              disabled={busy}
+              className="text-mauve text-sm w-full"
+              onClick={() => void resend()}
+            >
+              Reenviar código
+            </button>
+          )}
+        </AppForm>
+      )}
+      {completed && (
+        <AuthFeedback
+          message={message || error}
+          tone={error ? "error" : "success"}
+        />
+      )}
+      <nav className="auth-links">
+        <Link href="/">Voltar para entrar</Link>
+        {mode === "forgot-password" && (
+          <Link href="/redefinir-senha">Já recebi o token</Link>
+        )}
+      </nav>
+    </AuthCard>
   );
 }

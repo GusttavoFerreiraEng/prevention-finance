@@ -1,6 +1,7 @@
 "use client";
 
 import { AppForm } from "@/components/ui/app-form";
+import { DateField } from "@/components/ui/date-field";
 
 import { useRef, useState } from "react";
 import {
@@ -330,17 +331,7 @@ export function TransactionForm({
           onChange={(e) => setAmount(e.target.value)}
         />
       </label>
-      <label className="block text-sm">
-        Data
-        <input
-          type="date"
-          className="field mt-2"
-          required
-          min="1900-01-01"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-        />
-      </label>
+      <DateField label="Data" required value={date} onChange={setDate} />
       <label className="block text-sm">
         Descrição
         <input
@@ -450,17 +441,12 @@ export function TransferForm({
           onChange={(e) => setAmount(e.target.value)}
         />
       </label>
-      <label className="block text-sm">
-        Data da transferência
-        <input
-          type="date"
-          className="field mt-2"
-          min="1900-01-01"
-          required
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-        />
-      </label>
+      <DateField
+        label="Data da transferência"
+        required
+        value={date}
+        onChange={setDate}
+      />
       <label className="block text-sm">
         Descrição (opcional)
         <input
@@ -470,13 +456,15 @@ export function TransferForm({
           onChange={(e) => setDescription(e.target.value)}
         />
       </label>
-      <p className="subtle text-xs">
+      <p className="subtle text-xs form-help">
         A transferência exige saldo na origem e não conta como receita ou
         despesa.
       </p>
-      <button className="btn" disabled={busy || active.length < 2}>
-        Transferir
-      </button>
+      <div className="form-actions">
+        <button className="btn" disabled={busy || active.length < 2}>
+          Transferir
+        </button>
+      </div>
     </AppForm>
   );
 }

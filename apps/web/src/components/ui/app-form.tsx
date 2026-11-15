@@ -11,6 +11,7 @@ import {
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 function validationMessage(field: Field) {
   const validity = field.validity;
+  if (validity.customError) return field.validationMessage;
   if (validity.valueMissing)
     return field instanceof HTMLSelectElement
       ? "Selecione uma opção."

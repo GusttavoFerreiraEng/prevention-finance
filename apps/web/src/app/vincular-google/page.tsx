@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Brand } from "@/components/ui/brand";
 import { PasswordField } from "@/components/auth/password-field";
 import { responseMessage } from "@/lib/api";
+import { AuthCard } from "@/components/auth/auth-card";
+import { AuthFeedback } from "@/components/auth/auth-feedback";
 
 export default function LinkGooglePage() {
   const router = useRouter();
@@ -81,42 +82,32 @@ export default function LinkGooglePage() {
   }
 
   return (
-    <main className="auth-secondary min-h-screen flex items-center justify-center px-5 py-14">
-      <section className="panel w-full max-w-md space-y-5">
-        <Brand />
-        <h1 className="text-2xl">Conectar sua conta ao Google</h1>
-        <p className="muted small">
-          Já existe uma conta com esse e-mail. Confirme a senha que você usava
-          para preservar suas contas e movimentações.
-        </p>
-        {email && <p className="small">{email}</p>}
-        {!ready && !error && (
-          <p role="status">Verificando sua confirmação...</p>
-        )}
-        {error && (
-          <div role="alert" className="notice notice-error">
-            {error}
-          </div>
-        )}
-        {ready && (
-          <form noValidate className="login-form" onSubmit={submit}>
-            <PasswordField
-              id="link-password"
-              label="Senha da conta existente"
-              value={password}
-              onChange={setPassword}
-              inputRef={field}
-              error={fieldError}
-            />
-            <button className="btn" disabled={busy} aria-busy={busy}>
-              {busy ? "Conectando..." : "Conectar ao Google"}
-            </button>
-          </form>
-        )}
-        <Link className="text-button" href="/">
-          Voltar para entrar
-        </Link>
-      </section>
-    </main>
+    <AuthCard
+      title="Conectar sua conta ao Google"
+      description="Já existe uma conta com esse e-mail. Confirme a senha que você usava para preservar suas contas e movimentações."
+    >
+      {email && <p className="auth-identity">{email}</p>}
+      {!ready && !error && <p role="status">Verificando sua confirmação...</p>}
+      {!ready && <AuthFeedback message={error} />}
+      {ready && (
+        <form noValidate className="auth-form" onSubmit={submit}>
+          <PasswordField
+            id="link-password"
+            label="Senha da conta existente"
+            value={password}
+            onChange={setPassword}
+            inputRef={field}
+            error={fieldError}
+          />
+          <AuthFeedback message={error} />
+          <button className="btn" disabled={busy} aria-busy={busy}>
+            {busy ? "Conectando..." : "Conectar ao Google"}
+          </button>
+        </form>
+      )}
+      <Link className="text-button auth-back-link" href="/">
+        Voltar para entrar
+      </Link>
+    </AuthCard>
   );
 }

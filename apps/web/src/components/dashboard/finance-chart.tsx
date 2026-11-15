@@ -1,4 +1,6 @@
 "use client";
+
+import { FeedbackToast } from "@/components/ui/toast";
 import { useEffect, useId, useState } from "react";
 import {
   Area,
@@ -38,6 +40,7 @@ export default function FinanceChart({
     return () => media.removeEventListener("change", update);
   }, []);
   useEffect(() => {
+    if (!visible) return;
     const controller = new AbortController();
     let active = true;
     const end = new Date(),
@@ -83,7 +86,7 @@ export default function FinanceChart({
       active = false;
       controller.abort();
     };
-  }, [range, refreshKey, onSessionError]);
+  }, [range, refreshKey, onSessionError, visible]);
   // Mantém o filtro ao navegar, sem medir um gráfico dentro de uma seção oculta.
   if (!visible) return null;
   const data =
@@ -99,6 +102,7 @@ export default function FinanceChart({
   );
   return (
     <GlowCard className="finance-chart-card reveal">
+      <FeedbackToast message={error} />
       <div className="chart-heading">
         <div>
           <h2>
@@ -126,9 +130,9 @@ export default function FinanceChart({
             <Skeleton />
           </div>
         ) : error ? (
-          <div className="empty-state" role="alert">
+          <div className="empty-state">
             <ChartNoAxesCombined />
-            <p>{error}</p>
+            <p>Não foi possível mostrar a evolução neste período.</p>
             <button
               className="text-button"
               onClick={() => setRange(range === "6M" ? "3M" : "6M")}

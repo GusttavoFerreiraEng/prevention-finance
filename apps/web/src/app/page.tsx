@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { responseMessage } from "@/lib/api";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ShieldCheck, CircleAlert } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Brand } from "@/components/ui/brand";
 import { PasswordField } from "@/components/auth/password-field";
+import { AuthFeedback } from "@/components/auth/auth-feedback";
 
 export default function Home() {
   const router = useRouter();
@@ -99,9 +100,7 @@ export default function Home() {
           <Brand />
           <div>
             <h1>
-              Mais clareza.
-              <br />
-              Mais liberdade.
+              <span>Mais clareza.</span> <span>Mais liberdade.</span>
             </h1>
             <p className="login-story-copy">
               Um espaço para organizar suas contas, entender seus gastos e fazer
@@ -116,10 +115,7 @@ export default function Home() {
         </section>
         <section className="login-form-side">
           <h2>Bom ter você por aqui.</h2>
-          <p>
-            Entre na sua conta e acompanhe
-            <br />o que importa para você.
-          </p>
+          <p>Entre na sua conta e acompanhe o que importa para você.</p>
           {providers?.google && (
             <>
               <a className="google-button" href="/api/v1/auth/google/login">
@@ -144,8 +140,7 @@ export default function Home() {
             </div>
           )}
           {!providers && error && (
-            <div className="notice notice-error" role="alert">
-              {error}
+            <AuthFeedback message={error}>
               <button
                 className="text-button"
                 onClick={() => {
@@ -155,12 +150,10 @@ export default function Home() {
               >
                 Tentar novamente
               </button>
-            </div>
+            </AuthFeedback>
           )}
           {providers && !providers.local && error && (
-            <div className="notice notice-error" role="alert">
-              {error}
-            </div>
+            <AuthFeedback message={error} />
           )}
           {providers?.local && (
             <>
@@ -204,12 +197,7 @@ export default function Home() {
                 <Link className="text-button" href="/recuperar-senha">
                   Esqueceu a senha?
                 </Link>
-                {error && (
-                  <div role="alert" className="notice notice-error">
-                    <CircleAlert size={16} />
-                    <span>{error}</span>
-                  </div>
-                )}
+                <AuthFeedback message={error} />
                 <button disabled={loading} className="btn" type="submit">
                   {loading ? (
                     <>

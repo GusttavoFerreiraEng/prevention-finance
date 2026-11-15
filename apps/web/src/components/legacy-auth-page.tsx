@@ -1,7 +1,7 @@
 import Link from "next/link";
 import AuthForm from "./auth-form";
-import { Brand } from "./ui/brand";
 import { authURL } from "@/lib/server";
+import { AuthCard } from "@/components/auth/auth-card";
 
 export async function LegacyAuthPage({
   mode,
@@ -20,28 +20,26 @@ export async function LegacyAuthPage({
   }
   if (providers?.local) return <AuthForm mode={mode} />;
   return (
-    <main className="auth-secondary min-h-screen flex items-center justify-center px-5 py-14">
-      <section className="panel w-full max-w-md space-y-5">
-        <Brand />
-        <h1 className="text-2xl">
-          {providers?.google
-            ? "Seu acesso agora é com Google"
-            : "Não foi possível carregar o acesso"}
-        </h1>
-        <p className="muted small">
-          {providers?.google
-            ? "Use sua conta Google para entrar ou criar seu acesso. Se já usa o Prevention Finance, confirme a vinculação para manter suas informações."
-            : "Volte para entrar e tente novamente em alguns instantes."}
-        </p>
-        {providers?.google && (
-          <a className="google-button" href="/api/v1/auth/google/login">
-            Entrar com Google
-          </a>
-        )}
-        <Link className="text-button" href="/">
-          Voltar para entrar
-        </Link>
-      </section>
-    </main>
+    <AuthCard
+      title={
+        providers?.google
+          ? "Seu acesso agora é com Google"
+          : "Não foi possível carregar o acesso"
+      }
+      description={
+        providers?.google
+          ? "Use sua conta Google para entrar ou criar seu acesso. Se já usa o Prevention Finance, confirme a vinculação para manter suas informações."
+          : "Volte para entrar e tente novamente em alguns instantes."
+      }
+    >
+      {providers?.google && (
+        <a className="google-button" href="/api/v1/auth/google/login">
+          Entrar com Google
+        </a>
+      )}
+      <Link className="text-button" href="/">
+        Voltar para entrar
+      </Link>
+    </AuthCard>
   );
 }

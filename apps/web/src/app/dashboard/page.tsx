@@ -2,6 +2,7 @@
 
 import { AppForm } from "@/components/ui/app-form";
 import { useConfirmation } from "@/components/ui/confirmation";
+import { FeedbackToast } from "@/components/ui/toast";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -9,9 +10,6 @@ import { useRouter } from "next/navigation";
 import {
   ChevronRight,
   Plus,
-  CircleAlert,
-  Check,
-  X,
   Shapes,
   Wallet,
   Landmark,
@@ -47,6 +45,7 @@ import { DashboardHeader } from "@/components/layout/dashboard-header";
 import { SummaryCards } from "@/components/dashboard/summary-card";
 import { Overview, MovementRow } from "@/components/dashboard/overview";
 import { Skeleton } from "@/components/ui/glow-card";
+import type { ProfileIdentity } from "@/lib/profile-identity";
 const FinanceChart = dynamic(
   () => import("@/components/dashboard/finance-chart"),
   {
@@ -82,7 +81,7 @@ export default function Dashboard() {
   const { confirm, confirmation } = useConfirmation();
   const [menuOpen, setMenuOpen] = useState(false),
     [loggingOut, setLoggingOut] = useState(false);
-  const [profile, setProfile] = useState<{ email: string } | null>(null);
+  const [profile, setProfile] = useState<ProfileIdentity | null>(null);
   const [chartVersion, setChartVersion] = useState(0);
   const [transactionKind, setTransactionKind] = useState<"income" | "expense">(
     "expense",
@@ -157,6 +156,7 @@ export default function Dashboard() {
   const load = useCallback(async () => {
     const current = ++generation.current;
     setLoading(true);
+    setError("");
     setSummary(null);
     setHistory([]);
     const query = new URLSearchParams({ ...filters, page: String(page) });
@@ -338,28 +338,16 @@ export default function Dashboard() {
           Novo lançamento
         </button>
       </div>
-      {error && (
-        <div role="alert" className="notice notice-error">
-          <CircleAlert size={17} />
-          <span>{error}</span>
-          <button className="text-button" onClick={() => void load()}>
-            Tentar novamente
-          </button>
-        </div>
-      )}
-      {message && (
-        <div role="status" className="notice notice-success">
-          <Check size={16} />
-          {message}
-          <button
-            className="icon-button"
-            aria-label="Fechar mensagem"
-            onClick={() => setMessage("")}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
+      <FeedbackToast message={error}>
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => void load()}
+        >
+          Tentar novamente
+        </button>
+      </FeedbackToast>
+      <FeedbackToast message={message} tone="success" />
       <div
         id="secao-visao-geral"
         hidden={section !== "visao-geral"}

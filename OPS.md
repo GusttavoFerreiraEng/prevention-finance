@@ -159,6 +159,28 @@ validação de senha e cancelamento da saída global. Valores extremos são resp
 controladas somente no navegador do teste, sem gravar no banco. Screenshots ficam
 no mesmo diretório ignorado. O teste padrão continua cobrindo criação e arquivamento reais.
 
+O refinamento de autenticação e calendário tem dois cenários adicionais, usando
+as mesmas variáveis E2E_EMAIL/E2E_PASSWORD da conta identificada como teste:
+
+```sh
+E2E_SCRIPT=ui-refinement.cjs E2E_STAGE=auth bash ops/test-ui.sh
+E2E_SCRIPT=ui-refinement.cjs E2E_STAGE=dashboard bash ops/test-ui.sh
+```
+
+Eles verificam as nove resoluções de 320×568 a 1920×1080, reflow equivalente a
+125%/150%, erros, navegação por teclado, popovers aninhados e seleção touch emulada.
+O cenário dashboard cria contas QA UI somente no usuário de teste quando necessário
+e realiza uma transferência de teste. Nomes opcionais e falhas usam respostas
+controladas apenas no navegador; o perfil real atual não fornece nome.
+Para a aplicação publicada localmente em outra porta, definir E2E_BASE_URL.
+O login real com Google e o consentimento continuam sendo verificações manuais.
+
+Para os avisos flutuantes, usar `E2E_SCRIPT=ui-toast.cjs bash ops/test-ui.sh` com as
+variáveis da conta de teste já configuradas. Este cenário usa apenas respostas
+controladas no navegador, sem gravar dados: verifica Chromium/WebKit, botões próximos
+dos campos, links nas extremidades, mensagens sem deslocamento, fechar/foco, pausa
+do prazo por hover/teclado, recuperação e notificação sobre um modal.
+
 ## Lançamentos anteriores ao limite monetário
 
 A migração financeira 003 permite a exclusão lógica de lançamentos antigos acima
@@ -168,6 +190,50 @@ lançamentos ativos e preserva valor e histórico dos antigos. Não há exclusã
 alteração automática dos valores existentes. Aplique pelo fluxo normal de migrações,
 após backup; não edite os checksums das migrações anteriores. Os testes PostgreSQL
 cobrem saldo após exclusão, repetição, propriedade e rejeição de novos valores acima do teto.
+
+## Verificação da candidata 1.0
+
+Em 14 e 15/11/2026, passaram os equivalentes locais dos cinco jobs do CI: frontend
+(TypeScript, 19 testes, build e auditoria no nível moderado), Auth API (37 testes
+MySQL e auditoria NuGet), API financeira (testes PostgreSQL e govulncheck),
+configuração/scripts e ensaio operacional com restauração.
+
+A imagem standalone do frontend foi construída e executada sem root em uma porta
+local temporária. O teste de navegador passou com CSP de produção, criação de conta
+e lançamento, histórico, arquivamento, logout, axe e responsividade. As 30 leituras
+financeiras com concorrência 3 não tiveram falhas. O Swagger retornou 404 nessa imagem.
+O frontend usou os backends locais Hybrid; GoogleOnly foi validado separadamente no
+ensaio operacional. O domínio HTTPS e o Google real continuam sendo aceites do destino.
+
+Antes de registrar a candidata e após registrar os dois repositórios, respectivamente:
+
+```sh
+bash ops/check-release-tree.sh --worktree
+bash ops/check-release-tree.sh --require-clean
+```
+
+O segundo comando deve falhar enquanto houver mudanças locais. O verificador não
+faz commit, push ou deploy e não substitui o CI da revisão publicada.
+
+Para repetir somente a regressão Swagger no ambiente local em execução, sem senha
+ou escrita de dados:
+
+```sh
+ui_web=$(docker compose -f compose.yaml ps -q web)
+mkdir -p .local-backups/ui-review
+docker run --rm --network "container:$ui_web" \
+  -e E2E_BASE_URL=http://localhost:3000 \
+  -e PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+  -v "$PWD/ops:/review:ro" -v "$PWD/.local-backups/ui-review:/evidence" \
+  mcr.microsoft.com/playwright:v1.56.1-noble \
+  bash -c 'npm install --prefix /tmp/ui-review playwright@1.56.1 > /tmp/install.log 2>&1 && node /review/ui-swagger.cjs'
+```
+
+Para testar uma imagem de produção acessível pela mesma rede, ajuste E2E_BASE_URL e
+acrescente `-e E2E_PRODUCTION=1` ao docker run; o resultado esperado é 404.
+Os testes de compatibilidade do resolvedor OpenAPI também fazem parte de `npm test`.
+O residual baixo de dependências está em
+[002-swagger-dependencies.md](docs/decisoes/002-swagger-dependencies.md).
 
 ## Retorno de versão
 
