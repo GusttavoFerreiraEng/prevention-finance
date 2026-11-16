@@ -45,8 +45,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with: {persist-credentials: false}
+        with:
+          persist-credentials: false
+          submodules: recursive
+          token: ${{ secrets.SUBMODULES_TOKEN || github.token }}
+
       - run: docker compose --env-file .env.production.example -f compose.production.yaml config --quiet
+
       - run: for script in ops/*.sh ops/init/*.sh; do bash -n "$script"; done && bash ops/test-scripts.sh
   operations:
     runs-on: ubuntu-latest
