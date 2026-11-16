@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
-permission_project="prevention-permissions-$$"
+permission_project="prevention-permissions-$(date -u +%Y%m%d%H%M%S)-$$"
 permission_backups=$(mktemp -d)
 permission_compose=(docker compose -p "$permission_project" --env-file .env.production.example -f compose.production.yaml)
-trap '"${permission_compose[@]}" down -v > /dev/null 2>&1; rm -rf -- "$permission_backups"' EXIT
+permission_cleanup() {
+  if [[ ${AUDIT_KEEP_RESOURCES:-0} == 1 ]]; then
+    "${permission_compose[@]}" stop > /dev/null 2>&1
+  else
+    "${permission_compose[@]}" down -v > /dev/null 2>&1
+  fi
+  rm -rf -- "$permission_backups"
+}
+trap permission_cleanup EXIT
 "${permission_compose[@]}" up -d --wait db postgres
 "${permission_compose[@]}" run --build --rm auth-migrate
 "${permission_compose[@]}" run --build --rm finance-migrate

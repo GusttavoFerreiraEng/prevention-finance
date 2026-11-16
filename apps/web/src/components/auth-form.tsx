@@ -18,7 +18,7 @@ const screens = {
   },
   "confirm-email": {
     title: "Confirmar e-mail",
-    description: "Digite o código de seis dígitos enviado ao seu e-mail.",
+    description: "Se houver confirmação pendente, use o código do e-mail. Já tem conta? Volte para entrar.",
     button: "Confirmar e-mail",
   },
   "forgot-password": {
@@ -141,7 +141,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             "Não foi possível reenviar o código.",
           ),
         );
-      setMessage("Novo código enviado. Verifique seu e-mail.");
+      setMessage("Se houver confirmação pendente, enviaremos um código para esse e-mail.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Falha de conexão.");
     } finally {

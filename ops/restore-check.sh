@@ -3,10 +3,18 @@ set -euo pipefail
 restore_backup=${1:?Informe o diretório de backup}
 [[ -f "$restore_backup/COMPLETE" ]] || { echo 'Backup incompleto' >&2; exit 1; }
 (cd "$restore_backup" && sha256sum -c SHA256SUMS)
-restore_project="prevention-restore-$$"
+restore_project="prevention-restore-$(date -u +%Y%m%d%H%M%S)-$$"
 restore_work=$(mktemp -d)
 compose_restore=(docker compose -p "$restore_project" -f ops/compose.restore.yaml)
-trap '"${compose_restore[@]}" down -v > /dev/null 2>&1; rm -rf -- "$restore_work"' EXIT
+restore_cleanup() {
+  if [[ ${AUDIT_KEEP_RESOURCES:-0} == 1 ]]; then
+    "${compose_restore[@]}" stop > /dev/null 2>&1
+  else
+    "${compose_restore[@]}" down -v > /dev/null 2>&1
+  fi
+  rm -rf -- "$restore_work"
+}
+trap restore_cleanup EXIT
 "${compose_restore[@]}" up -d --wait
 "${compose_restore[@]}" exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -u root auth_restore' < "$restore_backup/auth.sql"
 "${compose_restore[@]}" exec -T postgres sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_restore --no-owner --no-acl --exit-on-error -U postgres -d finance_restore' < "$restore_backup/finance.dump"

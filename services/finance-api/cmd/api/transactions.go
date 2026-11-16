@@ -33,19 +33,19 @@ type Movement struct {
 }
 
 func validTransaction(in TransactionInput) bool {
-	return validID(in.AccountID) && (in.CategoryID == nil || validID(*in.CategoryID)) && validKind(in.Kind) && in.AmountCents > 0 && in.AmountCents <= maxCents && strings.TrimSpace(in.Description) != "" && utf8.RuneCountInString(in.Description) <= 255 && validDate(in.OccurredOn)
+	return validID(in.AccountID) && (in.CategoryID == nil || validID(*in.CategoryID)) && validKind(in.Kind) && in.AmountCents > 0 && in.AmountCents <= maxCents && validDatabaseText(in.Description) && strings.TrimSpace(in.Description) != "" && utf8.RuneCountInString(in.Description) <= 255 && validDate(in.OccurredOn)
 }
-func lockAccount(r *http.Request, tx pgx.Tx, id string) error {
+func lockAccount(r *http.Request, tx pgx.Tx, id string, preserveArchived bool) error {
 	var found string
-	err := tx.QueryRow(r.Context(), `SELECT id::text FROM accounts WHERE id=$1 AND user_id=$2 AND archived_at IS NULL FOR UPDATE`, id, user(r)).Scan(&found)
+	err := tx.QueryRow(r.Context(), `SELECT id::text FROM accounts WHERE id=$1 AND user_id=$2 AND ($3 OR archived_at IS NULL) FOR UPDATE`, id, user(r), preserveArchived).Scan(&found)
 	return err
 }
-func lockCategory(r *http.Request, tx pgx.Tx, id *string, kind string) error {
+func lockCategory(r *http.Request, tx pgx.Tx, id *string, kind string, preserveArchived bool) error {
 	if id == nil {
 		return nil
 	}
 	var found string
-	return tx.QueryRow(r.Context(), `SELECT id::text FROM categories WHERE id=$1 AND user_id=$2 AND kind=$3 AND archived_at IS NULL FOR SHARE`, *id, user(r), kind).Scan(&found)
+	return tx.QueryRow(r.Context(), `SELECT id::text FROM categories WHERE id=$1 AND user_id=$2 AND kind=$3 AND ($4 OR archived_at IS NULL) FOR SHARE`, *id, user(r), kind, preserveArchived).Scan(&found)
 }
 func (s *Server) transactions(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
@@ -62,10 +62,10 @@ func (s *Server) transactions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.create(w, r, "transactions", in, func(tx pgx.Tx) (any, error) {
-		if err := lockAccount(r, tx, in.AccountID); err != nil {
+		if err := lockAccount(r, tx, in.AccountID, false); err != nil {
 			return nil, err
 		}
-		if err := lockCategory(r, tx, in.CategoryID, in.Kind); err != nil {
+		if err := lockCategory(r, tx, in.CategoryID, in.Kind, false); err != nil {
 			return nil, err
 		}
 		var id string
@@ -108,6 +108,11 @@ func (s *Server) updateTransaction(w http.ResponseWriter, r *http.Request) {
 		databaseError(w, err)
 		return
 	}
+	originalAccount, originalKind := in.AccountID, in.Kind
+	originalCategory := ""
+	if in.CategoryID != nil {
+		originalCategory = *in.CategoryID
+	}
 	if patch.AccountID != nil {
 		in.AccountID = *patch.AccountID
 	}
@@ -133,11 +138,13 @@ func (s *Server) updateTransaction(w http.ResponseWriter, r *http.Request) {
 		fail(w, 422, "Dados do lançamento inválidos.")
 		return
 	}
-	if err = lockAccount(r, tx, in.AccountID); err != nil {
+	// Arquivamento impede novas referências, sem impedir a edição do histórico.
+	if err = lockAccount(r, tx, in.AccountID, in.AccountID == originalAccount); err != nil {
 		databaseError(w, err)
 		return
 	}
-	if err = lockCategory(r, tx, in.CategoryID, in.Kind); err != nil {
+	preserveCategory := in.CategoryID != nil && *in.CategoryID == originalCategory && in.Kind == originalKind
+	if err = lockCategory(r, tx, in.CategoryID, in.Kind, preserveCategory); err != nil {
 		databaseError(w, err)
 		return
 	}
@@ -177,7 +184,7 @@ const movementCTE = `WITH movements AS (
 func (s *Server) history(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	kind, account, category, from, to, search := q.Get("kind"), q.Get("account_id"), q.Get("category_id"), q.Get("from"), q.Get("to"), strings.TrimSpace(q.Get("search"))
-	if (kind != "" && !validKind(kind) && kind != "transfer") || (account != "" && !validID(account)) || (category != "" && !validID(category)) || (from != "" && !validDate(from)) || (to != "" && !validDate(to)) || (from != "" && to != "" && from > to) || utf8.RuneCountInString(search) > 100 {
+	if (kind != "" && !validKind(kind) && kind != "transfer") || (account != "" && !validID(account)) || (category != "" && !validID(category)) || (from != "" && !validDate(from)) || (to != "" && !validDate(to)) || (from != "" && to != "" && from > to) || !validDatabaseText(search) || utf8.RuneCountInString(search) > 100 {
 		fail(w, 400, "Filtros inválidos.")
 		return
 	}

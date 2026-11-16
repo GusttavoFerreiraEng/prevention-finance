@@ -44,7 +44,8 @@ A entrega atual preserva a autenticação externa e consolida o painel e as conf
 sem rebrand ou finanças fictícias.
 Registro: produto/formulários. Não há escopo japonês.
 Os valores acima espelham a fonte canônica em [globals.css](apps/web/src/app/globals.css);
-não há outro exportador de tokens. [REDESIGN.md](apps/web/REDESIGN.md) registra o visual aprovado.
+não há outro exportador de tokens. Este documento registra o visual aprovado;
+os comportamentos compartilhados estão em [UX-CONTRACT.md](UX-CONTRACT.md).
 
 ## Colors
 
@@ -116,6 +117,15 @@ strings YYYY-MM-DD; UTC é usado somente na representação interna do calendár
 com Hoje calculado pelo dia local. Não converter o payload financeiro por fuso.
 
 ## Do's and Don'ts
+
+O gráfico de evolução usa receitas menos despesas por mês do resumo real, não
+saldo diário nem patrimônio acumulado. Em 7D/30D pode haver apenas um ou dois
+pontos mensais. Seu período é independente dos indicadores e do histórico;
+sem movimentações, apresentar estado vazio informativo.
+
+Recharts é carregado sob demanda; Manrope é servida localmente. Transições usam
+CSS, sem necessidade de Motion. Glow por ponteiro não deve renderizar novamente
+o componente a cada movimento. Não adicionar dados pessoais ou notificações fictícias.
 
 Preservar IDs internos e sessões existentes; nunca vincular contas apenas por e-mail.
 Não armazenar tokens ou senhas em localStorage, query strings ou logs.

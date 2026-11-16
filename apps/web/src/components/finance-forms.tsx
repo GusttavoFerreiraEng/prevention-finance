@@ -343,7 +343,7 @@ export function TransactionForm({
         />
       </label>
       <div className="flex gap-4 items-center">
-        <button className="btn" disabled={busy || !active.length}>
+        <button className="btn" disabled={busy || (!editing && !active.length)}>
           {editing ? "Salvar alterações" : "Salvar lançamento"}
         </button>
         {editing && (

@@ -116,6 +116,8 @@ docker compose --env-file .env.production -f compose.production.yaml logs --sinc
 
 Limites atuais da Auth API: 100 requisições/minuto por usuário autenticado; para
 anônimos, por IP. Login local: 5/minuto; início Google: 30/minuto; vinculação: 5/minuto.
+Troca de senha: 5/minuto por identidade, sem bloquear outras identidades do mesmo IP
+nem alterar senha/sessão por tentativa incorreta; resposta 429 exige aguardar.
 A vinculação bloqueia a conta por 15 minutos após cinco senhas incorretas. Contadores
 de IP são locais à instância; múltiplas réplicas exigem limite distribuído no gateway.
 Health não consome o limite. Caddy limita corpos de requisições a 1 MB.
@@ -130,6 +132,58 @@ quem pode fornecer os cabeçalhos. Produção também valida Origin contra PUBLI
 cookies para permitir tentar novamente, em vez de anunciar saída sem revogação.
 
 ## Carga e interface
+
+Para homologação financeira completa, priorizar o ambiente isolado:
+
+```sh
+bash ops/test-financial-e2e.sh
+```
+
+O comando reutiliza compose.test.yaml com a sobreposição compose.e2e.yaml, cria
+Next.js/BFF, Go, C#, MySQL e PostgreSQL próprios, dois usuários @example.test e
+volumes exclusivos sem portas publicadas. Não usa o arquivo .env principal.
+O código de confirmação das fixtures é lido somente no MySQL descartável e
+confirmado pela API real; SMTP e Google não fazem parte desse ensaio financeiro.
+
+A suíte cobre CRUD, arquivamento/histórico, referências arquivadas, filtros,
+paginação, recálculo, idempotência, concorrência, dois usuários e autorização pelo
+BFF e Go. Compara as linhas dos bancos com um modelo financeiro independente e
+reinicia os cinco serviços. Ao sair, remove somente o projeto/volumes que criou.
+Confere também que os contêineres principais não foram reiniciados.
+
+As evidências ficam em .local-backups/financial-e2e/PROJETO. results.json e as
+capturas contêm apenas dados descartáveis; fixture.json, environment.env,
+confirmations.json e session-*.json são privados e não devem ser compartilhados.
+Não há gravação de HAR/trace com cabeçalhos de autenticação.
+
+Para repetir apenas a regressão de edição com todas as contas arquivadas:
+
+```sh
+E2E_SCENARIO=archived-only bash ops/test-financial-e2e.sh
+```
+
+Esse modo direcionado não substitui o aceite completo. A execução de 15/11/2026
+passou nos 39 cenários completos, conforme
+[HOMOLOGACAO_FINANCEIRA_1_0.md](docs/relatorios/HOMOLOGACAO_FINANCEIRA_1_0.md).
+
+Na auditoria final, conservar inclusive os volumes de teste:
+
+```sh
+AUDIT_KEEP_RESOURCES=1 E2E_SCENARIO=security bash ops/test-financial-e2e.sh
+AUDIT_KEEP_RESOURCES=1 bash ops/test-financial-e2e.sh
+AUDIT_KEEP_RESOURCES=1 VERIFY_BACKUP=1 bash ops/permissions-check.sh
+```
+
+Com essa opção, o ensaio apenas interrompe os próprios serviços e conserva os volumes.
+Sem a opção, a limpeza normal do CI continua restrita ao projeto descartável.
+Projetos de permissões/restauração têm timestamp e PID para evitar reutilizar
+fixtures preservadas. Não foi feita limpeza Docker nesta auditoria.
+Resultados: 17/17, 39/39 e operação aprovados; 64 testes Auth, 19 web e Go passaram.
+SEC-04 ainda requer confirmação para a rotação descrita abaixo. Evidências e riscos:
+[SECURITY_AUDIT_V1.md](docs/relatorios/SECURITY_AUDIT_V1.md).
+
+Os scripts visuais anteriores continuam disponíveis abaixo; o fluxo completo
+isolado passou a ser o comando canônico em premium-ui.json.
 
 ```sh
 docker compose exec -T web node --input-type=module < ops/smoke-load.mjs
@@ -234,6 +288,33 @@ acrescente `-e E2E_PRODUCTION=1` ao docker run; o resultado esperado é 404.
 Os testes de compatibilidade do resolvedor OpenAPI também fazem parte de `npm test`.
 O residual baixo de dependências está em
 [002-swagger-dependencies.md](docs/decisoes/002-swagger-dependencies.md).
+
+## Rotação de JWT após exposição de chave
+
+Uma comparação privada confirmou reutilização local de um literal do histórico.
+Não há validação de ambiente hospedado nesta auditoria. A rotação do ambiente
+persistente depende de confirmação explícita do responsável, conforme AUTH-04.
+
+Procedimento preparado, sem alterar banco/volume nem configurações Google:
+
+1. Validar primeiro a versão de SessionService que verifica o HMAC do refresh com
+   a chave atual. O teste de rotação deve recusar tanto o JWT quanto o refresh antigos.
+   Trocar somente a chave com a implementação anterior não encerrava o refresh.
+2. Com aprovação, salvar uma cópia privada do arquivo local de ambiente (0600,
+   dentro de diretório 0700 ignorado pelo Git), sem exibir valores.
+3. Gerar 64 bytes criptograficamente aleatórios e substituir atomicamente somente
+   JWT_KEY no arquivo privado. Preservar todas as demais linhas, credenciais e dados.
+4. Validar a composição silenciosamente e reconstruir/recriar somente auth-api,
+   usando as mesmas configurações e o mesmo volume MySQL. Não executar DELETE de
+   usuários/sessões nem remover volumes; os tokens antigos tornam-se inválidos
+   criptograficamente. Os usuários precisarão entrar novamente.
+5. Verificar saúde, versões, ausência de reutilização histórica (apenas booleano)
+   e logs sanitizados. Não chamar Google nem testar contas reais automaticamente.
+
+Não imprimir chaves, tokens, cookies ou fingerprints. Não enviar o backup privado
+ao Git/issue. Se houver falha de inicialização, corrigir mantendo a nova chave;
+não restaurar automaticamente uma chave exposta. Qualquer retorno que reative
+credenciais antigas exige decisão de segurança do responsável.
 
 ## Retorno de versão
 

@@ -1,34 +1,49 @@
-# Estado do MVP — 15/11/2026
+# Estado do MVP — 16/11/2026
+
+**Atualização de release:** rotação JWT concluída e Google homologado conforme
+confirmação do proprietário em 16/11/2026. Auditoria e homologação locais encerradas
+nos limites registrados. Restam revisão/commits manuais, identificação final e CI
+do novo SHA; nada foi publicado automaticamente. Celular fora desta tarefa.
 
 ## Entrega atual
 
-As sete frentes posteriores ao redesign receberam implementação. O fechamento
-atual da versão 1.0 está em [MVP_1_0.md](MVP_1_0.md), com prioridades, responsáveis
-e critérios de aceite. Google está habilitado no ambiente local e o responsável
-já informou sucesso no login real. O bloqueio moderado das dependências foi resolvido;
-19 testes web, 37 testes C#/MySQL, testes Go/PostgreSQL, auditorias e ensaio operacional
-passaram. A candidata foi registrada/publicada pelo responsável; após a integração,
-o CI identificou a regressão de dependências descrita no relatório R4 abaixo.
-A correção passou localmente; restam sua publicação, CI remoto, aceite do vínculo
-real e confirmação do ambiente final. Três avisos baixos de deepmerge permanecem
-documentados. A imagem standalone passou no navegador com CSP de produção,
-integração financeira, acessibilidade e Swagger 404. Deploy continua manual pelo
-responsável. Esta preparação não criou commits, pushes ou publicação.
-O roteiro somente das suas ações está em [SUAS_ETAPAS.md](SUAS_ETAPAS.md).
+A homologação financeira local foi concluída com **39/39 cenários reais**: Next.js,
+BFF, Go, C#, PostgreSQL e MySQL, dois usuários descartáveis e reinicialização dos
+cinco serviços. Três bugs de edição do histórico arquivado foram reproduzidos e
+corrigidos. A regressão final não encontrou perda, duplicação indevida, divergência
+de saldo ou acesso cruzado nos cenários executados.
+
+A R4 da revisão publicada **51d757b** passou nos cinco jobs. A rodada final local
+passou em **39/39 financeiros, 17/17 segurança, 64/64 C#/MySQL, 19/19 web**, além de
+Go/PostgreSQL, builds, auditorias de dependências, configuração e backup/restauração.
+As novas correções incluem Auth e permanecem sem commit/push; não estão cobertas
+pelo run remoto anterior. O agente não acessou Google real; o aceite manual foi
+confirmado pelo proprietário na preparação de release, sem repetir o fluxo.
+
+**Aceite local de segurança concluído:** SEC-04 tratada por rotação autorizada de
+desenvolvimento, backup privado e comparação histórica negativa. Regressão
+direcionada 1/1 aprovada; somente a Auth API foi recriada. Os registros históricos
+abaixo de autorização pendente antecedem esse tratamento.
+[Relatório final](docs/relatorios/SECURITY_AUDIT_V1.md).
+
+Resultado, valores e evidências:
+[HOMOLOGACAO_FINANCEIRA_1_0.md](docs/relatorios/HOMOLOGACAO_FINANCEIRA_1_0.md).
+O [mapa da 1.0](MVP_1_0.md) separa o fechamento local da publicação futura;
+[SUAS_ETAPAS.md](SUAS_ETAPAS.md) registra inventário e comandos manuais. Não houve
+deploy nem criação de tag; teste em aparelho físico está fora desta tarefa.
 
 | Sprint | Implementação e evidência | Pendência para liberação |
 | --- | --- | --- |
-| 1 — Google | OIDC com authorization code, PKCE, state, nonce, e-mail verificado e sessão JWT existente; protocolo exercitado em MySQL com provedor controlado; habilitado localmente | Homologar acesso/vinculação e configurar/verificar o domínio final |
+| 1 — Google | OIDC com authorization code, PKCE, state, nonce, e-mail verificado e sessão JWT; protocolo local testado e homologação real confirmada pelo proprietário | Somente configuração/aceite do destino quando houver publicação |
 | 2 — Migração de acesso | ExternalLogins por provedor/sub; vínculo com prova de posse preserva Users.Id; GoogleOnly encerra fluxos locais e suas telas; sessões anteriores são revogadas | Validar migração dos usuários reais antes do corte definitivo |
 | 3 — Segurança | CSP com nonce, Origin, limites de acesso, IP do proxy autenticado, processos sem root e pacotes corrigidos; EF Core 10 LTS + Microting compatível | Monitorar atualizações pelo CI; suporte EF 9 resolvido |
 | 4 — Configuração | Composes consolidados; MySQL 8.4 LTS em produção/testes; segredos externos e usuários distintos de migração/execução | Configurar domínio e segredos privados do destino |
-| 5 — CI | Workflow para frontend, C#/MySQL, Go/PostgreSQL, auditorias e ensaio operacional | Salvar/publicar submódulo e repositório; configurar acesso ao submódulo privado se necessário e executar no GitHub |
+| 5 — CI | Os cinco jobs passaram no run 43716980303 de 51d757b | Reexecutar CI para a próxima revisão; a R4 publicada está concluída |
 | 6 — Backup | Dumps dos dois bancos, janela consistente, checksum, retenção protegida e restauração descartável testada, inclusive identidade Google e saldo | Instalar agenda e cópia externa criptografada no servidor final |
-| 7 — Publicação | Imagem Next standalone, Caddy/HTTPS, health, métricas internas, logs limitados, ensaio de carga e documentação de operação/retorno | Homologação final e deploy manual |
+| 7 — Publicação | Imagem standalone e homologação financeira local real 39/39; persistência e isolamento conferidos | Revisão/CI da nova candidata; hospedagem e aparelho físico fora desta tarefa |
 
 Guias: [DEPLOY.md](DEPLOY.md) e [OPS.md](OPS.md). Contratos visuais e de interação:
-[DESIGN.md](DESIGN.md), [UX-CONTRACT.md](UX-CONTRACT.md) e
-[apps/web/REDESIGN.md](apps/web/REDESIGN.md).
+[DESIGN.md](DESIGN.md) e [UX-CONTRACT.md](UX-CONTRACT.md).
 
 ## Funcionalidades financeiras preservadas
 
@@ -103,7 +118,7 @@ transferência. Resposta: transactions, total, page e page_size. Resumo aceita p
 de até dois anos; saldo disponível considera todas as datas das contas ativas;
 indicadores do período incluem contas posteriormente arquivadas, sem transferências.
 
-## Verificações desta entrega
+## Verificações da entrega inicial — histórico
 
 - 27 testes C# passaram: cadastro legado, sessão/expiração/revogação/concorrência,
   Google OIDC, identidade sem senha, vínculo sem perda de ID, state/nonce/e-mail
@@ -257,10 +272,51 @@ as verificações de cookies. Restore estrito, build com zero warnings/erros, 37
 testes e auditoria de pacotes diretos/transitivos passaram. O ensaio operacional
 também passou, preservando identidade, ID e saldo na restauração descartável.
 
-Os cinco jobs foram revisados, sem alteração do workflow. A correção ainda requer
-novo commit/push da API e depois do ponteiro no monorepo para obter novo CI remoto.
+Os cinco jobs foram revisados, sem alteração do workflow. O responsável publicou
+a correção, e o run 43716980303 de 51d757b terminou com os cinco jobs aprovados.
+Essa R4 está concluída; as novas correções financeiras desta homologação ainda
+estão sem commit/push e não fazem parte daquele run.
 O agente não fez commit, push, merge ou deploy. Evidências, inventário e comandos:
 [R4_AUTH_DEPENDENCIAS.md](docs/relatorios/R4_AUTH_DEPENDENCIAS.md).
+
+## Homologação financeira local — 15/11/2026
+
+FIN-01/FIN-02 corrigem o 404 ao editar lançamentos que conservam categoria/conta
+arquivada. FIN-03 corrige Salvar alterações desabilitado quando não há contas ativas.
+Criar com recurso arquivado, reatribuir para ele e acessar dados de outro usuário
+continuam recusados. As regressões cobrem esses limites, incluindo 24 ataques por
+IDs entre os dois usuários, replay concorrente e disputa por saldo.
+
+Os 39 cenários passaram com dados reais descartáveis. Os 20 lançamentos brutos
+(3 excluídos logicamente), 2 transferências, 5 contas e 22 chaves concluídas foram
+conciliados independentemente. O razão financeiro permaneceu idêntico após reiniciar
+Next.js, Go, C#, MySQL e PostgreSQL; os dois usuários mantiveram suas sessões e dados.
+Os serviços e volumes principais não foram modificados.
+
+O frontend mantém o design aprovado. A alteração visual está restrita ao estado
+habilitado do botão em edição; TypeScript, 19 testes web e build passaram. O auditor
+estático UI conserva apenas o falso positivo conhecido do popoverTarget, registrado
+no contrato. Evidências e matriz completa:
+[HOMOLOGACAO_FINANCEIRA_1_0.md](docs/relatorios/HOMOLOGACAO_FINANCEIRA_1_0.md).
+
+## Auditoria final de segurança — 15/11/2026
+
+FIN-01/02/03 e SEC-01/02/03 revalidados. Corrigidos corpo/status de respostas Hybrid,
+limite de troca de senha por identidade, refresh após troca de chave e erro 500 no
+recadastro de identidade excluída. ID/hash, unicidade, sessões legítimas e dados
+financeiros preservados; token inventado não revoga outra sessão. OIDC só com
+provedor de teste; nenhum login real automatizado.
+
+Os 17 cenários passaram com cinco serviços reais, e os 39 financeiros foram
+reexecutados com conciliação antes/depois de reiniciar os serviços. A restauração
+isolada conservou identidade, ID e R$ 124,45; usuários de execução sem DDL. Nenhum
+volume removido e serviços principais sem reinício durante os testes.
+
+Permanece um advisory baixo de deepmerge propagado por três pacotes; sem moderados,
+altos ou críticos nos feeds de dependências consultados. O achado alto de segredo
+ativo é separado dos resultados desses scanners. Ver
+[REVISAO_AUTENTICACAO_V1.md](docs/relatorios/REVISAO_AUTENTICACAO_V1.md) e
+[SECURITY_AUDIT_V1.md](docs/relatorios/SECURITY_AUDIT_V1.md).
 
 ## O que fica fora do MVP
 

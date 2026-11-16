@@ -25,7 +25,7 @@ func (s *Server) createTransfer(w http.ResponseWriter, r *http.Request) {
 	in.Description = strings.TrimSpace(in.Description)
 	in.SourceID = strings.ToLower(in.SourceID)
 	in.DestinationID = strings.ToLower(in.DestinationID)
-	if !validID(in.SourceID) || !validID(in.DestinationID) || strings.EqualFold(in.SourceID, in.DestinationID) || in.Amount <= 0 || in.Amount > maxCents || utf8.RuneCountInString(in.Description) > 255 || !validDate(in.Date) {
+	if !validID(in.SourceID) || !validID(in.DestinationID) || strings.EqualFold(in.SourceID, in.DestinationID) || in.Amount <= 0 || in.Amount > maxCents || !validDatabaseText(in.Description) || utf8.RuneCountInString(in.Description) > 255 || !validDate(in.Date) {
 		fail(w, 422, "Informe contas diferentes, valor positivo e data válida.")
 		return
 	}
@@ -34,7 +34,7 @@ func (s *Server) createTransfer(w http.ResponseWriter, r *http.Request) {
 		ids := []string{in.SourceID, in.DestinationID}
 		sort.Strings(ids)
 		for _, id := range ids {
-			if err := lockAccount(r, tx, id); err != nil {
+			if err := lockAccount(r, tx, id, false); err != nil {
 				return nil, err
 			}
 		}

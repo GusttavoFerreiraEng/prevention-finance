@@ -1,155 +1,219 @@
-# O que depende de você para publicar a versão 1.0
+# Preparação de release — revisão e publicação manual
 
-Revisão de 15/11/2026. Dependências/CI local, matriz de acesso e restauração passaram
-na validação técnica. A revisão ainda contém alterações não publicadas. O fechamento
-está em [MVP_1_0.md](MVP_1_0.md), e o histórico em [MVP_STATUS.md](MVP_STATUS.md).
-Esta preparação não criou commits, pushes ou deploy. Credenciais permanecem privadas.
+Revisão local em **16/11/2026**. Este documento é o inventário técnico e o roteiro
+manual de commits. **Os comandos de commit/push abaixo não foram executados.**
+Não inclui deploy, tag, limpeza Docker, nova homologação Google ou teste no celular.
 
-## 1. Homologar o acesso com Google real
+## Resultado da revisão
 
-Google já está habilitado localmente; você informou sucesso no login, criação de
-conta/lançamento e novo acesso. Registrar o aceite da candidata e repeti-lo no domínio final.
+- Monorepo `main`, base `51d757b`; Auth `main`, HEAD/ponteiro `e792c8b`.
+- Submódulo inicializado, sem conflito ou divergência entre HEAD e ponteiro atual;
+  há modificações internas que exigem novo commit antes de atualizar esse ponteiro.
+- Nenhum arquivo estava staged no início desta preparação. Não foi feito fetch,
+  portanto a atualização das referências remotas deve ser conferida manualmente.
+- Auditorias/homologações locais concluídas; rotação JWT concluída. Google homologado
+  conforme confirmação do proprietário. As evidências não foram executadas novamente.
+- CI anterior aprovado; CI do próximo SHA **ainda não executado**.
 
-- [ ] **Google A de teste:** clicar em Entrar com Google, escolher A e conferir o
-  dashboard. Criar conta financeira e lançamento de teste, anotar saldo, sair e
-  entrar novamente: conta, histórico e saldo devem permanecer.
-- [ ] **Local B de teste:** usar uma conta local já confirmada, com senha conhecida,
-  cujo e-mail corresponda a outra conta Google B de teste. Anotar suas contas,
-  movimentações e saldos antes do vínculo.
-- [ ] Sair, clicar em Entrar com Google e escolher Google B. Na tela de vínculo,
-  senha incorreta deve ser recusada; a correta deve abrir o mesmo histórico, com
-  os saldos anteriores. Não criar outro cadastro para contornar o vínculo.
-- [ ] Sair e entrar novamente por Google B: deve abrir a mesma conta. Em Hybrid,
-  a senha local anterior também deve continuar funcionando.
-- [ ] Cancelar uma tentativa no Google e conferir o retorno controlado ao login.
-- [ ] Resolver o acesso dos usuários antigos sem senha lembrada nem sessão válida
-  antes de encerrar Hybrid.
+## Arquivos que permanecem
 
-Usar A e B distintos evita confundir conta criada só pelo Google com conta local
-vinculada. Conta criada só pelo Google não possui senha local. Em GoogleOnly, o
-login local fica encerrado por decisão do produto. Não configurar SMTP/2FA próprio,
-não compartilhar senhas/tokens/cookies e não unir registros por e-mail no banco.
-Os testes automatizados usam dados descartáveis e provedor controlado; o aceite
-acima depende do cliente Google real e da conferência do histórico.
+| Grupo | Decisão |
+|---|---|
+| `.devcontainer/`, `.agents/skills/`, `skills-lock.json` | Preservados: ambiente e instruções de desenvolvimento |
+| Composes, Dockerfiles e scripts em `ops/` | Preservados: desenvolvimento, produção planejada, testes, backup/restauração |
+| `docker-compose.yml` | Preservado: wrapper que inclui `compose.yaml`; não é uma segunda composição divergente |
+| Novos E2E/scripts/testes | Publicar fontes dos testes; evidências privadas ficam excluídas |
+| Relatórios e decisões em `docs/` | Preservados: evidências, contexto e decisões técnicas |
+| README, mapa/estado, changelog, design e contratos | Referências atuais com papéis distintos; não apagar histórico de homologação |
 
-## 2. Registrar e publicar os dois repositórios
+## Históricos que precisam de revisão, sem exclusão automática
 
-A Auth API foi confirmada como **pública** nesta revisão: não é necessário criar
-SUBMODULES_TOKEN para leitura pelo CI. Publicar ainda exige sua permissão de escrita.
-Se a visibilidade mudar, rever o acesso.
+Há três fontes antigas em [.backup-autorizacao-20261110-192504](.backup-autorizacao-20261110-192504/)
+e uma em [auth-patch](auth-patch/). Elas **já estão versionadas**, diferem das
+implementações atuais e não têm referências nos composes, Dockerfiles, scripts ou
+fontes de execução pesquisados. São registros históricos, não cópias idênticas.
+Foram mantidas: eventual remoção é uma limpeza separada, não bloqueia esta release.
+Não copiar essas implementações antigas sobre as atuais.
 
-A integração anterior e a publicação da candidata já ocorreram. A revisão-base
-atual da API é `7586112`, e o monorepo aponta para ela. A correção R4 altera as
-dependências e quatro asserções de teste; precisa de um novo commit na API antes
-de atualizar o ponteiro do monorepo. Conferir as referências antes de publicar:
+As exclusões anteriores do diagnóstico inicial de arquitetura e do relatório antigo
+do redesign já foram autorizadas e estão no diff. As referências a eles foram
+removidas; informações úteis permanecem em [DESIGN.md](DESIGN.md),
+[MVP_STATUS.md](MVP_STATUS.md) e nos relatórios.
+
+## Proteção de arquivos privados
+
+- O ignore raiz e o da Auth passaram a cobrir `.env*`, inclusive `.env.staging` e
+  arquivos em subdiretórios, com exceção explícita para modelos `.env*.example`.
+- `.local-backups/` e `.ops-backups/` permanecem ignorados; não adicionar com `-f`.
+- Os três contextos Docker são as pastas dos serviços, não a raiz. Seus ignores
+  excluem arquivos `.env*`; a regressão existente de contexto está preservada.
+- A chave rotacionada e o backup privado não estão versionados nem neste roteiro.
+- Verificação pontual do conjunto publicável: padrões de chave privada, credencial
+  de provedor e JWT literal não encontrados. Isto não é certificação de ausência de
+  qualquer segredo; revisar o diff/índice antes de confirmar cada commit.
+- Modelos de ambiente podem conter placeholders; senhas sintéticas das suítes são
+  fixtures locais. Não preencher exemplos com valores ativos.
+
+## Alterações prontas para revisão dos commits
+
+| Commit lógico | Conteúdo |
+|---|---|
+| 1 — Auth API | SEC-01/06/07/08/09, regressões, compatibilidade e ignores privados |
+| 2 — Ponteiro | Somente o novo gitlink `services/auth-api`, após publicar o commit Auth |
+| 3 — Monorepo | FIN-01/02/03, SEC-02/03, E2E, retenção segura dos recursos de auditoria, feedback compatível, metadados 1.0.0 e documentação final |
+
+Os três commits propostos não incluem `.env`, backups, cookies ou logs. Publicar
+os dois commits do monorepo juntos evita escolher o CI da atualização intermediária
+do ponteiro como aceite da revisão final.
+
+## Comandos manuais exatos
+
+Executar da raiz do projeto, após revisar o conteúdo. Se houver alterações novas,
+conflito, proteção de branch ou divergência remota, parar e adaptar para branch/PR;
+não usar force push, merge ou rebase automaticamente.
+
+### 1. Conferir referências remotas e a árvore
 
 ```sh
-git -C services/auth-api fetch origin
-git -C services/auth-api log --oneline --left-right HEAD...@{upstream}
+git status --short
 git -C services/auth-api status --short
+git branch --show-current
+git -C services/auth-api branch --show-current
+git fetch origin
+git -C services/auth-api fetch origin
+git merge-base --is-ancestor origin/main HEAD
+git -C services/auth-api merge-base --is-ancestor origin/main HEAD
+bash ops/check-release-tree.sh --worktree
 ```
 
-Se o remoto tiver avançado, revisar a divergência preservando as mudanças locais;
-não usar force push. Com a branch `main` atualizada, registrar primeiro a API:
+Os dois testes de ancestralidade precisam retornar zero. Esta sequência assume
+`main` em ambos, como encontrado localmente. Não executar os próximos blocos se o
+estado remoto exigir conciliação.
+
+### 2. Revisar e publicar primeiro ApiAutenticacao
 
 ```sh
-git -C services/auth-api add ApiAutenticacao.csproj ApiAutenticacao.Tests/AccessCompatibilityTests.cs
+git -C services/auth-api add -- \
+  .gitignore .dockerignore \
+  Authentication/GoogleAccountService.cs Controllers/AuthController.cs Program.cs \
+  Services/AuthServices.cs Services/SessionService.cs \
+  ApiAutenticacao.Tests/AccessCompatibilityTests.cs \
+  ApiAutenticacao.Tests/AuthIntegrationTests.cs \
+  ApiAutenticacao.Tests/SecurityAuditTests.cs \
+  ApiAutenticacao.Tests/FinalSecurityAuditTests.cs
 git -C services/auth-api diff --cached --check
 git -C services/auth-api diff --cached --stat
-git -C services/auth-api commit -m "fix: align MySQL provider with EF Core 10"
+git -C services/auth-api diff --cached
+git -C services/auth-api commit -m "fix: harden authentication and key rotation regressions"
 git -C services/auth-api push origin main
+git -C services/auth-api rev-parse HEAD
 ```
 
-Depois de confirmar o push da API, revisar no monorepo o ponteiro atualizado e os
-documentos desta correção. Os outros arquivos da candidata já foram registrados:
+Anotar esse SHA no aceite da release. O push precisa terminar com sucesso antes
+de registrar o novo ponteiro no monorepo.
+
+### 3. Registrar o ponteiro
 
 ```sh
-bash ops/check-release-tree.sh --worktree
-git status --short
-git diff --stat
-git add services/auth-api SUAS_ETAPAS.md MVP_1_0.md MVP_STATUS.md docs/relatorios/R4_AUTH_DEPENDENCIAS.md
+git add -- services/auth-api
+git diff --cached --submodule=short
+git diff --cached --check
+git commit -m "chore: update auth submodule after security validation"
+```
+
+Antes do commit, o índice deve conter somente o gitlink.
+
+### 4. Registrar o restante do Prevention Finance
+
+```sh
+git add -- \
+  .gitignore README.md CHANGELOG.md DESIGN.md MVP_1_0.md MVP_STATUS.md \
+  PENDENCIAS_MVP_1_0.md OPS.md SUAS_ETAPAS.md UX-CONTRACT.md \
+  ARQUITETURA.md apps/web/REDESIGN.md \
+  apps/web/.dockerignore apps/web/src/components/auth-form.tsx \
+  apps/web/src/components/finance-forms.tsx \
+  apps/web/package.json apps/web/package-lock.json \
+  apps/web/public/openapi-finance.yaml premium-ui.json compose.e2e.yaml \
+  services/finance-api/.dockerignore \
+  services/finance-api/cmd/api/main.go \
+  services/finance-api/cmd/api/swagger.go \
+  services/finance-api/cmd/api/transactions.go \
+  services/finance-api/cmd/api/transfers.go \
+  services/finance-api/cmd/api/integration_test.go \
+  services/finance-api/cmd/api/security_audit_test.go \
+  services/finance-api/internal/auth/security_audit_test.go \
+  ops/financial-e2e.cjs ops/security-e2e.cjs ops/test-financial-e2e.sh \
+  ops/test-build-contexts.sh ops/test-scripts.sh \
+  ops/permissions-check.sh ops/restore-check.sh \
+  docs/relatorios/HOMOLOGACAO_FINANCEIRA_1_0.md \
+  docs/relatorios/REVISAO_AUTENTICACAO_V1.md \
+  docs/relatorios/SECURITY_AUDIT_V1.md
 git diff --cached --check
 git diff --cached --stat
-git commit -m "fix: update auth submodule after CI dependency validation"
+git diff --cached
+git commit -m "fix: finalize financial and security validation for 1.0"
 bash ops/check-release-tree.sh --require-clean
+git submodule status
+git rev-parse HEAD
 git push origin main
 ```
 
-Se houver proteção de branch, seguir o fluxo de branch/PR do repositório. Os comandos
-de commit/push acima são ações manuais; não foram executados pelo agente.
+Os dois caminhos removidos são incluídos para registrar as exclusões já aprovadas.
+Se arquivos tiverem sido registrados antes, ajustar a lista; não inventar arquivos
+ou recriar documentos removidos para satisfazer o comando.
 
-Uma tentativa histórica de push do submódulo em 13/11 recebeu HTTP 403. Se ainda
-ocorrer, usar uma sessão Git com escrita nos dois repositórios; publicidade permite
-leitura, não concede permissão de push.
+### 5. Conferir CI da revisão final publicada
 
-## 3. Conferir o CI da revisão publicada
+Na página [Actions](https://github.com/GusttavoFerreiraEng/prevention-finance/actions),
+abrir o run **MVP checks** do SHA retornado acima. Conferir:
 
-- [ ] Os cinco jobs esperados são web, auth, finance, configuration e operations.
-- [ ] Todos precisam estar verdes para o SHA que será publicado.
-- [ ] Confirmar que o checkout recuperou o novo commit do submódulo.
-- [ ] Conferir que a auditoria npm passa no nível moderado, sem reduzir esse nível.
+| Job | Critério |
+|---|---|
+| `web` | Instalação limpa, TypeScript, 19 testes, build e auditoria no nível definido |
+| `auth` | Suíte C#/MySQL e restore/auditoria NuGet estritos |
+| `finance` | Suíte Go/PostgreSQL e govulncheck |
+| `configuration` | Compose de produção, sintaxe e regressões de scripts/contextos |
+| `operations` | Migração, privilégios, backup e restauração isolados |
 
-Os equivalentes locais passaram. A execução remota só valida esta candidata depois
-de ela ser registrada/publicada. O run da candidata `f41ac57` teve web, finance e
-configuration verdes; auth e operations falharam com a combinação antiga de
-dependências. Conferir os cinco jobs novamente após publicar a correção R4.
-O relatório está em [R4_AUTH_DEPENDENCIAS.md](docs/relatorios/R4_AUTH_DEPENDENCIAS.md).
-Três alertas baixos de deepmerge permanecem
-documentados em [002-swagger-dependencies.md](docs/decisoes/002-swagger-dependencies.md).
+Confirmar que o checkout usa o novo SHA da Auth. O token de checkout deve permitir
+ler o submódulo caso seja privado; usar o segredo já previsto `SUBMODULES_TOKEN`,
+sem expor seu valor. O workflow tem `contents: read`, cinco jobs e não faz deploy.
+O E2E de navegador adicional continua melhoria opcional, não sexto job obrigatório.
 
-## 4. Preparar domínio e ambiente privado
+Não usar como aceite o run antigo
+[43716980303](https://github.com/GusttavoFerreiraEng/prevention-finance/actions/runs/43716980303),
+em `51d757b`: ele permanece como evidência histórica da R4.
 
-- [ ] Escolher servidor/domínio HTTPS, configurar Docker/Compose, DNS e portas 80/443.
-- [ ] Configurar no Google o callback exato
-  `https://SEU-DOMINIO/api/v1/auth/google/callback`, consentimento e usuários permitidos.
-- [ ] Conferir PUBLIC_BASE_URL igual à origem HTTPS, sem caminho ou barra final.
-- [ ] Se ainda não houver arquivo privado, executar
-  `bash ops/generate-production-env.sh`; preencher domínio e campos Google.
-- [ ] Guardar arquivo e chaves privados, fora do Git; não colocar segredos em NEXT_PUBLIC.
-- [ ] Executar o preflight antes da publicação:
+## Versões e pendências reais
 
-```sh
-bash ops/preflight.sh .env.production
-```
+### Verificações executadas nesta preparação
 
-O gerador recusa sobrescrever um arquivo existente. O preflight valida a configuração;
-não publica. Os callbacks locais já configurados não precisam ser refeitos.
-Os passos completos de publicação manual estão em [DEPLOY.md](DEPLOY.md).
+- Verificador `--worktree`: aprovado, incluindo estrutura, sintaxe e proteção privada.
+- Diff/check do monorepo e da Auth: sem erros de whitespace; índice permaneceu vazio.
+- Regras de ignore: ambientes privados da raiz/subpastas/Auth excluídos; modelos
+  de ambiente continuam publicáveis. Os três Docker ignores já excluem `.env*`.
+- Links locais dos documentos atualizados: 130 conferidos, nenhum ausente na checagem.
+- Blocos shell deste roteiro: sintaxe aprovada, sem executar commit/push.
+- Manifestos dos comandos: cobrem **39 caminhos alterados no monorepo e 11 na Auth**,
+  inclusive arquivos novos e exclusões anteriores; nenhum caminho alterado omitido.
+- JSON de pacote/lock e versões OpenAPI: `1.0.0` consistente; comparação com HEAD
+  confirma que dependências/lock só mudaram nos campos de versão da aplicação.
+- Comparação privada em memória: **248 arquivos publicáveis**, nenhum valor ativo
+  das chaves/credenciais selecionadas do ambiente encontrado. Não imprime valores
+  ou fingerprints. Checagem pontual, sem substituir a auditoria existente.
+- Não executar novamente 17/64/39/19, homologação Google, celular, Docker builds
+  ou ensaio operacional nesta etapa; os resultados anteriores permanecem válidos
+  nos limites dos respectivos relatórios. CI novo aguarda revisão publicada.
 
-## 5. Publicar e conferir o destino
+### Ações restantes
 
-- [ ] Após os aceites de acesso/CI, seguir migrações e publicação de [DEPLOY.md](DEPLOY.md).
-- [ ] Se transportar dados, ensaiar backup/restauração dos dois bancos, conferir IDs
-  e saldos e fazer a migração em manutenção. Produção tem volumes próprios.
-- [ ] Conferir HTTPS, saúde, login real, renovação/logout e isolamento por usuário.
-- [ ] Testar o fluxo financeiro e a interface em aparelho físico com teclado virtual
-  e em notebook, conforme R7 de [MVP_1_0.md](MVP_1_0.md).
+1. Revisar/aprovar o diff e executar manualmente a sequência Auth → ponteiro → monorepo.
+2. Conferir os cinco jobs no novo SHA e registrar o par de revisões publicado.
+3. Revisar os quatro metadados alinhados em `1.0.0`, listados em
+   [MVP_1_0.md](MVP_1_0.md); pacote/lock e OpenAPI estático/Go concordam. A alteração
+   é somente de identificação, sem trocar dependências ou o contrato `/api/v1`.
+4. Autorizar separadamente eventual tag `1.0.0`. Nenhuma tag está criada por este trabalho.
 
-O MySQL de produção usa 8.4 LTS. Não reutilizar diretamente o volume local 8.0 com
-outra imagem; usar o transporte lógico ensaiado. A emulação de telas já exercitada
-não substitui o aceite no aparelho físico.
-
-## 6. Ativar a operação
-
-- [ ] Instalar a agenda de backup na janela de manutenção escolhida.
-- [ ] Configurar cópia criptografada fora do servidor e retenção adequada.
-- [ ] Verificar um backup recente e ensaiar a restauração no destino.
-- [ ] Configurar alertas de backup atrasado/saúde e responsável por incidentes.
-- [ ] Definir perda de dados tolerável (RPO) e prazo pretendido de recuperação (RTO).
-- [ ] Guardar commits, imagens e backup de cada release.
-
-O ensaio descartável passou; agenda, armazenamento externo e monitoramento do
-destino não foram instalados. Procedimentos e limites estão em [OPS.md](OPS.md).
-
-## 7. Aceitar e identificar a versão final
-
-- [ ] Registrar revisão do monorepo/Auth API, ambiente, data e resultado de cada aceite.
-- [ ] Só então fechar versão/changelog e criar/publicar a tag `1.0.0`.
-
-| Aceite | Revisão/ambiente | Resultado/data |
-| --- | --- | --- |
-| Google A e vínculo B | A preencher pelo responsável | Pendente |
-| Cinco jobs do CI | SHA publicado | Pendente |
-| HTTPS e fluxo financeiro | Domínio final | Pendente |
-| Backup externo e restauração | Ambiente final | Pendente |
-| Aparelho físico/notebook | Dispositivos usados | Pendente |
+Google e rotação estão concluídos. Celular está fora desta tarefa. Os procedimentos
+futuros de hospedagem, TLS e operação permanecem em [DEPLOY.md](DEPLOY.md) e
+[OPS.md](OPS.md), sem bloquear a revisão do código no GitHub.

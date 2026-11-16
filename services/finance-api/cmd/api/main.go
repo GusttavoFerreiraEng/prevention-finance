@@ -28,8 +28,13 @@ const maxCents int64 = 10_000_000_000 // R$ 100 milhões por lançamento.
 var uuidPattern = regexp.MustCompile(`(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
 func validID(id string) bool { return uuidPattern.MatchString(id) }
+
+// PostgreSQL text rejects NUL and invalid UTF-8; reject them as input errors.
+func validDatabaseText(value string) bool {
+	return utf8.ValidString(value) && !strings.ContainsRune(value, 0)
+}
 func validName(name string) bool {
-	return strings.TrimSpace(name) != "" && utf8.RuneCountInString(name) <= 100
+	return validDatabaseText(name) && strings.TrimSpace(name) != "" && utf8.RuneCountInString(name) <= 100
 }
 func validKind(kind string) bool { return kind == "income" || kind == "expense" }
 func validType(kind string) bool {

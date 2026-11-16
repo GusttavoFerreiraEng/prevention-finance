@@ -1,6 +1,6 @@
-.env
-.env.local
-.env.*.local
+# Qualquer ambiente privado, inclusive em subdiretórios; modelos continuam públicos.
+.env*
+!.env*.example
 node_modules/
 .next/
 *.exe
@@ -9,7 +9,4 @@ node_modules/
 *.tsbuildinfo
 *:Zone.Identifier
 .local-backups/
-.env.production
-.env.production.*
-!.env.production.example
 .ops-backups/

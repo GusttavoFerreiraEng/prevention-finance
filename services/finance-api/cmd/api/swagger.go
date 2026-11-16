@@ -94,7 +94,7 @@ func registerSwagger(mux *http.ServeMux) {
 		"openapi": "3.0.3",
 		"info": map[string]any{
 			"title":   "Prevention Finance - API Go",
-			"version": "0.1.0",
+			"version": "1.0.0",
 		},
 		"paths": paths,
 		"components": map[string]any{

@@ -18,4 +18,5 @@ BACKUP_DIR="$script_test_dir/backups" bash ops/prune-backups.sh > /dev/null
 BACKUP_DIR="$script_test_dir/backups" bash ops/prune-backups.sh --apply > /dev/null
 [[ ! -d "$script_test_dir/backups/20200101T000000Z" && -d "$script_test_dir/backups/20990101T000000Z" ]]
 if BACKUP_DIR="$script_test_dir" bash ops/prune-backups.sh --apply > /dev/null 2>&1; then echo 'Retenção aceitou diretório sem marcador' >&2; exit 1; fi
+bash ops/test-build-contexts.sh
 echo 'PASS segredos privados, não sobrescrita, preflight sem placeholders e retenção protegida'

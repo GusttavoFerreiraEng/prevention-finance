@@ -32,6 +32,18 @@ Senha é mascarada por padrão, com mostrar/ocultar; colagem e gerenciadores sã
 Durante envio impedir duplicidade e manter espaço do botão. Sucesso vai para /dashboard.
 Não redirecionar automaticamente para Google nem permitir returnUrl arbitrário.
 
+Na política de segurança Hybrid, cadastro e reenvio confirmam a solicitação sem
+revelar existência/estado da conta: HTTP 200 e mensagem genérica. Cadastro continua
+em /confirmar-email, cuja orientação também oferece voltar para entrar. Confirmação
+e senha corretas continuam necessárias para autenticar. Conta bloqueada e credencial
+inválida usam a mesma resposta pública 401, preservando bloqueio e registros internos.
+Troca de senha tem limite específico por identidade (5/minuto); 429 não altera senha,
+sessões nem bloqueia outros usuários. AuthForm/AuthFeedback/ToastProvider continuam
+os responsáveis compartilhados pelas mensagens; sem mudança de identidade visual.
+Fonte da política e evidência: [SEC-07/08](docs/relatorios/SECURITY_AUDIT_V1.md),
+[FinalSecurityAuditTests.cs](services/auth-api/ApiAutenticacao.Tests/FinalSecurityAuditTests.cs)
+e S15 de [security-e2e.cjs](ops/security-e2e.cjs).
+
 ## Compatibilidade existente
 
 Formulários financeiros, cookies HttpOnly, paginação no servidor e índices de
@@ -45,6 +57,15 @@ Escape ou clique externo. O calendário aninhado fecha antes do período.
 O parâmetro secao seleciona apenas uma seção conhecida ao voltar das configurações;
 não contém dados pessoais. Períodos inválidos, invertidos ou maiores que 732 dias
 são recusados antes da requisição, com mensagem junto ao campo e foco recuperável.
+
+Na edição de lançamentos, TransactionForm conserva as referências históricas
+permitidas por [updateTransaction](services/finance-api/cmd/api/transactions.go).
+O botão de salvar permanece disponível sem contas ativas quando há um lançamento
+em edição; busy continua bloqueando o envio. Na criação, é necessária uma conta
+ativa. Contas/categorias arquivadas continuam identificadas no formulário e no
+histórico, sem reativação implícita. Validação e feedback permanecem nos componentes
+AppForm e ToastProvider existentes. A regressão está em
+[financial-e2e.cjs](ops/financial-e2e.cjs), cenários F23–F27 e F35.
 
 ## Configurações e recuperação
 

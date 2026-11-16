@@ -274,12 +274,32 @@ func TestFinancialIntegration(t *testing.T) {
 	if call("alice", "GET", filters, "", "", 200)["total"] != float64(1) {
 		t.Fatal("archiving category destroyed history")
 	}
+	call("alice", "PATCH", "/api/v1/transactions/"+id, `{"description":"Historical category revised"}`, "", 200)
+	if balance(a) != 1500 {
+		t.Fatal("editing a historical category reference changed its balance")
+	}
+	call("alice", "POST", "/api/v1/transactions", body, "archived-category", 404)
+	activeCat := call("alice", "POST", "/api/v1/categories", `{"name":"Active category","kind":"expense"}`, "", 201)["id"].(string)
+	probeBody := fmt.Sprintf(`{"account_id":%q,"category_id":%q,"kind":"expense","amount_cents":1,"description":"Archive assignment guard","occurred_on":"2026-11-10"}`, a, activeCat)
+	probeID := call("alice", "POST", "/api/v1/transactions", probeBody, "category-assignment", 201)["id"].(string)
+	call("alice", "PATCH", "/api/v1/transactions/"+probeID, fmt.Sprintf(`{"category_id":%q}`, cat), "", 404)
+	call("alice", "DELETE", "/api/v1/transactions/"+probeID, "", "", 200)
 	call("alice", "DELETE", "/api/v1/transactions/"+id, "", "", 200)
 	call("alice", "DELETE", "/api/v1/transactions/"+id, "", "", 200)
 	if balance(a) != 4000 || balance(a)+balance(b) != 12000 {
 		t.Fatal("soft delete balance incorrect")
 	}
+	archivedBody := fmt.Sprintf(`{"account_id":%q,"kind":"expense","amount_cents":100,"description":"Historical account","occurred_on":"2026-11-10"}`, b)
+	archivedID := call("alice", "POST", "/api/v1/transactions", archivedBody, "archived-existing", 201)["id"].(string)
 	call("alice", "PATCH", "/api/v1/accounts/"+b+"/archive", `{}`, "", 200)
+	call("alice", "PATCH", "/api/v1/transactions/"+archivedID, `{"description":"Historical account revised"}`, "", 200)
+	if balance(b) != 7900 {
+		t.Fatal("editing a historical account reference changed its balance")
+	}
+	call("bob", "PATCH", "/api/v1/transactions/"+archivedID, `{"description":"Foreign"}`, "", 404)
+	call("alice", "PATCH", "/api/v1/transactions/"+archivedID, fmt.Sprintf(`{"account_id":%q}`, a), "", 200)
+	call("alice", "PATCH", "/api/v1/transactions/"+archivedID, fmt.Sprintf(`{"account_id":%q}`, b), "", 404)
+	call("alice", "DELETE", "/api/v1/transactions/"+archivedID, "", "", 200)
 	call("alice", "POST", "/api/v1/transfers", transfer, "archived-transfer", 404)
 	if call("alice", "GET", "/api/v1/transactions?kind=transfer", "", "", 200)["total"] != float64(3) {
 		t.Fatal("archive destroyed transfers")

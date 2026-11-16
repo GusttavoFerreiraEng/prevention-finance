@@ -7,11 +7,11 @@
   "ownership": {"Select/Listbox": "native", "Date": "authored"},
   "requiredCommands": ["web", "browser"],
   "commands": {
-    "web": "docker compose run --rm --no-deps web sh -c 'npm run lint && npm test && npm run build'",
-    "browser": "bash ops/test-ui.sh"
+    "web": "docker build --target build -t prevention-financial-web-check -f apps/web/Dockerfile apps/web && docker run --rm prevention-financial-web-check sh -c 'npm run lint && npm test'",
+    "browser": "bash ops/test-financial-e2e.sh"
   },
   "evidence": {
-    "crudFullFlow": "ops/ui-smoke.cjs",
-    "failurePaths": "services/auth-api/ApiAutenticacao.Tests/GoogleIntegrationTests.cs"
+    "crudFullFlow": "ops/financial-e2e.cjs",
+    "failurePaths": "ops/financial-e2e.cjs"
   }
 }
